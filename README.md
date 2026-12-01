@@ -6,9 +6,12 @@ Installation, compatibility and Windows notes: see [INSTALL.md](INSTALL.md).
 
 ## Project layout
 
-The skills work on a per-project folder, recommended structure:
+The skills work on a per-project folder inside a specs repo, recommended structure:
 
 ```
+ideas/         loose ideas for new projects, input of /incubate
+  ideas-backlog.md
+  items/       one file per incubated idea, written by /incubate
 <project>/
   assets/      files the agents use: images, code, configs
   backlog/     the backlog, input of /refine
@@ -29,14 +32,41 @@ The skills work on a per-project folder, recommended structure:
 
 ![spec-forge workflow](docs/diagrams/workflow.svg)
 
-1. [`/refine`](#1-refine-the-backlog) explores backlog items while you are away and asks its questions in a file.
-2. [`/grilling`](#2-stress-test-an-idea) (optional) stress-tests an idea that is not in the backlog.
-3. [`/orchestrate`](#3-build-a-feature) turns a ready item or idea into a spec, task files and one commit per task.
-4. [`/graduate`](#4-after-the-feature) retires the feature folder once it ships.
+1. [`/incubate`](#1-incubate-a-new-project) (new projects only) refines a loose idea into a project brief and one seeded backlog per part.
+2. [`/refine`](#2-refine-the-backlog) explores backlog items while you are away and asks its questions in a file.
+3. [`/grilling`](#3-stress-test-an-idea) (optional) stress-tests an idea that is not in the backlog.
+4. [`/orchestrate`](#4-build-a-feature) turns a ready item or idea into a spec, task files and one commit per task.
+5. [`/graduate`](#5-after-the-feature) retires the feature folder once it ships.
 
 Every step is also a skill you can run by hand.
 
-## 1. Refine the backlog
+## 1. Incubate a new project
+
+`/incubate` is `/refine` for ideas that are not a project yet: no codebase, maybe several repos. Ideas live in one backlog at the specs root, `ideas/ideas-backlog.md`, in refine's format with one `## Ideas` section and prefix `IDEA`. The question loop is refine's (item file, `Answer:` lines, `rec`, `## Notes`, `next`, explicit `yes`), but it explores your own repos (stack you use, code to reuse) and the web (prior art, libraries), and its questions shape a project: MVP, stack, parts with one repo each, contracts between parts, build order.
+
+![incubate flow](docs/diagrams/incubate.svg)
+
+When nothing is open it writes `## Understanding` and `## Project`. The run that folds your `yes` scaffolds the project, creating only new files, and marks the idea ✅ with a `Project:` line:
+
+```
+<project>/
+  overview/<project>-brief.md        understanding, MVP, stack, parts, contracts, build order
+  <part>/backlog/<part>-backlog.md   seeded items; the first one is 🟢
+  <part>/backlog/items/<PREFIX>-1-<slug>.md   ready for /orchestrate
+```
+
+With a single part there is no `<part>/` folder: the backlog goes to `<project>/backlog/<project>-backlog.md`, the usual project layout.
+
+If `<project>/` already exists, it writes nothing there and asks for another name in the item file. No repo is created and nothing runs the parts for you: create each repo and run its first item with `/orchestrate` in the brief's build order; later items go through `/refine`. A part's repo path can stay `tbd`: then run `/orchestrate` inside the new repo, without `c=`. `c=` on `/incubate` is not a new repo: it is where your existing repos live, explored for stack and reuse.
+
+```
+/incubate b=ai-mine-specs/ideas/ideas-backlog.md                  # all eligible ideas, up to 3 in parallel
+/incubate b=ai-mine-specs/ideas/ideas-backlog.md id=IDEA-2 c=~/src/mine
+/incubate b=ai-mine-specs/ideas/ideas-backlog.md i=notes/shopping-list.txt   # import a text file as a new idea, then refine it
+next                                                              # same session: next round
+```
+
+## 2. Refine the backlog
 
 `/refine` does the expensive part of a backlog item, the exploration, without you watching. For each item it reads the code, sizes the change, judges if it is worth doing, and writes the decisions it cannot make as questions in the item file. You answer there when you have time; the next run folds the answers in, until the item is ready to implement: in one go from the item file, or with `/orchestrate`.
 
@@ -76,7 +106,7 @@ next                                                          # same session: ne
 
 Read-only on the codebase. It writes only item files and, in the backlog, status emojis and `Item:` lines.
 
-## 2. Stress-test an idea
+## 3. Stress-test an idea
 
 `/grilling` is a live interview, the synchronous version of `/refine`. One question at a time, each with a recommended answer and a confidence number; facts come from the code, decisions are yours. It stops when it can predict your next three answers, restates the understanding (outcome, user, why now, success, constraint, out of scope) and waits for an explicit yes ("sounds good" is not one). It starts nothing itself.
 
@@ -88,7 +118,7 @@ Nothing is written unless you pass `o=`. A saved summary is a valid `/orchestrat
 /grilling i=inbox/idea.md o=features/auth/auth-understanding.md
 ```
 
-## 3. Build a feature
+## 4. Build a feature
 
 `/orchestrate` takes an idea to committed code with two human gates: approve the spec, then confirm the task list and run options.
 
@@ -151,7 +181,7 @@ Every stage of `/orchestrate` is its own skill:
 
 `/task-execute` and `/tdd` also work on standalone tasks in the project's `tasks/` folder.
 
-## 4. After the feature
+## 5. After the feature
 
 - **Pull request:** ask the agent to open it. The `pr` skill loads automatically and shapes the body (Summary visual, before/after Evidence from `tasks/feedback/`, Merge Danger). It does not push or create branches.
 - **Retire:** once merged and stable, `/graduate o=features/auth/ p=auth` writes a one-page `auth-decision.md`, keeps your original draft, and moves the rest to `archive/`. Add `h=yes` for an `auth-decision.html` summary to read in a browser; on an already graduated feature it writes only the HTML.
@@ -163,6 +193,7 @@ Every stage of `/orchestrate` is its own skill:
 
 | Skill | Input -> output |
 |-------|-----------------|
+| `incubate` | ideas backlog (+ idea IDs) -> `ideas/items/<ID>-<slug>.md`; on yes, `<project>/` brief + one backlog per part |
 | `refine` | backlog file (+ item IDs) -> `backlog/items/<ID>-<slug>.md`, backlog statuses |
 | `grilling` | idea, plan or decision -> confirmed understanding (file only with `o=`) |
 | `orchestrate` | idea, draft, item or summary -> spec, tasks, committed code |
@@ -188,9 +219,9 @@ Every stage of `/orchestrate` is its own skill:
 
 | Arg | Stands for | Used by |
 |-----|-----------|---------|
-| `i` | input file | refine, grilling, orchestrate, plan-tasks, task-execute, tdd, task-review, task-verify, execute-tasks, conversation |
+| `i` | input file (incubate: an idea text file to import) | incubate, refine, grilling, orchestrate, plan-tasks, task-execute, tdd, task-review, task-verify, execute-tasks, conversation |
 | `o` | output file or directory | all writing skills |
-| `c` | codebase root: the repo with the code (default: current directory) | refine, orchestrate, execute-tasks, task-execute, tdd, task-review, task-verify |
+| `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, orchestrate, execute-tasks, task-execute, tdd, task-review, task-verify |
 | `p` | prefix (filenames, task IDs) or commit prefix | orchestrate, plan-tasks, graduate, execute-tasks |
 | `e` | executor (`e=tdd`) | execute-tasks |
 | `to` | last task number, inclusive | execute-tasks |
@@ -198,5 +229,6 @@ Every stage of `/orchestrate` is its own skill:
 | `h` | also write the HTML decision record (`yes`) | graduate |
 | `d` | detail level `01`-`05` | detail-level, conversation |
 | `n` | next-session purpose | handoff |
-| `id` | backlog item IDs or `all` | refine |
+| `id` | backlog item or idea IDs, or `all` | incubate, refine |
+| `b` | ideas backlog | incubate |
 | `m` | mode (`normalize`) | refine |
