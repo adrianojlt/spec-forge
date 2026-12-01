@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="670" viewBox="0 0 980 670" role="img" aria-label="spec-forge workflow: from backlog item to committed code">
-<title>spec-forge workflow: from backlog item to committed code</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="770" viewBox="0 0 980 770" role="img" aria-label="spec-forge workflow: from idea or backlog item to committed code">
+<title>spec-forge workflow: from idea or backlog item to committed code</title>
 <style>
 text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
 .t{font-size:14px;font-weight:600}
@@ -15,7 +15,15 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 .d{stroke-dasharray:5 4}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
-<rect x="0.5" y="0.5" width="979" height="669" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="0.5" y="0.5" width="979" height="769" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<rect x="270" y="24" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
+<text x="470.0" y="49.0" text-anchor="middle" class="m">ideas/ideas-backlog.md</text>
+<text x="470.0" y="67.0" text-anchor="middle" class="s">new project ideas, at the specs root</text>
+<path d="M470.0,80 L470.0,122" class="e d" marker-end="url(#a)"/>
+<text x="480.0" y="106.0" text-anchor="start" class="m">/incubate</text>
+<text x="590" y="99" text-anchor="start" class="s">new projects only: brief + one backlog per part,</text>
+<text x="590" y="115" text-anchor="start" class="s">first item ready for /orchestrate</text>
+<g transform="translate(0,100)">
 <rect x="270" y="24" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
 <text x="470.0" y="49.0" text-anchor="middle" class="m">backlog/&lt;project&gt;-backlog.md</text>
 <text x="470.0" y="67.0" text-anchor="middle" class="s">your ideas and bugs, one heading per item</text>
@@ -58,15 +66,16 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <rect x="20" y="300" width="220" height="250" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
 <text x="130" y="326" text-anchor="middle" class="t">Other project folders</text>
 <text x="36" y="362" text-anchor="start" class="m">overview/</text>
-<text x="36" y="379" text-anchor="start" class="s">principles, context, html</text>
+<text x="36" y="379" text-anchor="start" class="s">principles, brief, context, html</text>
 <text x="36" y="410" text-anchor="start" class="m">assets/</text>
 <text x="36" y="427" text-anchor="start" class="s">images, code, configs</text>
 <text x="36" y="458" text-anchor="start" class="m">prompts/</text>
 <text x="36" y="475" text-anchor="start" class="s">reusable prompts</text>
 <text x="36" y="506" text-anchor="start" class="m">tasks/</text>
 <text x="36" y="523" text-anchor="start" class="s">standalone tasks</text>
-<rect x="20" y="629" width="14" height="14" rx="3" class="file" stroke-width="1.5"/>
-<text x="40" y="640" class="s">file on disk</text>
-<rect x="148" y="629" width="14" height="14" rx="3" class="skill" stroke-width="1.5"/>
-<text x="168" y="640" class="s">skill / agent</text>
+</g>
+<rect x="20" y="729" width="14" height="14" rx="3" class="file" stroke-width="1.5"/>
+<text x="40" y="740" class="s">file on disk</text>
+<rect x="148" y="729" width="14" height="14" rx="3" class="skill" stroke-width="1.5"/>
+<text x="168" y="740" class="s">skill / agent</text>
 </svg>
