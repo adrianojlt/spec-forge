@@ -1,7 +1,7 @@
 ---
 name: graduate
 description: Retire a shipped feature's spec folder. Distill the process artifacts into one durable decision record, keep the human-authored draft, and archive the rest.
-argument-hint: "o=<feature-dir> p=<prefix>"
+argument-hint: "o=<feature-dir> p=<prefix> [h=yes]"
 disable-model-invocation: true
 ---
 
@@ -15,6 +15,7 @@ Run it when you stop touching the feature, not when the build loop ends. "Tasks 
 ## Inputs
 - `$o` - the feature directory (e.g. `features/pin/`)
 - `$p` - the artifact prefix (e.g. `pin`)
+- `$h` - `yes` also writes `<p>-decision.html`, a one-page summary for humans to read in a browser. Default: no HTML.
 
 ## Rules
 - If the feature does not look shipped (task files still in `tasks/todo/`, spec `Status: Draft`, unresolved open questions), confirm with the user before archiving.
@@ -23,9 +24,16 @@ Run it when you stop touching the feature, not when the build loop ends. "Tasks 
 - Record only decisions the draft, spec, task files and feedback actually state: what the feature does, decisions and why, rejected alternatives, gotchas found during implementation. Where a rationale is missing, write "rationale not recorded".
 - The decision record is at most one page, date-stamped as a snapshot, and links the draft and archived files by paths relative to its own folder.
 
+## HTML (`h=yes`)
+- Already graduated (`$o/<p>-decision.md` exists): write only the HTML from the existing record. Move nothing, leave the Markdown unchanged.
+- Build it from the Markdown record only: no other source, no code reading, no decision the Markdown lacks.
+- Same decisions, rejected alternatives and gotchas as the Markdown, each in shorter words. Leave out file paths, commit refs and question tags; the page links to `./<p>-decision.md` for detail.
+- Follow `template.html`: copy its CSS verbatim, use only its classes, leave out the pattern-library comment block. Add a diagram or table only where it shows something the lists don't. One page.
+
 ## Output
 - `$o/<p>-decision.md`, following `template.md`
+- With `h=yes`: `$o/<p>-decision.html`, following `template.html`
 - `$o/archive/` with the moved artifacts
 - The seed draft, unchanged
 
-Report the final folder shape and list what was moved.
+Report the final folder shape and list what was moved (or, on an already graduated folder, the HTML file written).

@@ -153,7 +153,7 @@ Every stage of `/orchestrate` is its own skill:
 ## 4. After the feature
 
 - **Pull request:** ask the agent to open it. The `pr` skill loads automatically and shapes the body (Summary visual, before/after Evidence from `tasks/feedback/`, Merge Danger). It does not push or create branches.
-- **Retire:** once merged and stable, `/graduate o=features/auth/ p=auth` writes a one-page `auth-decision.md`, keeps your original draft, and moves the rest to `archive/`.
+- **Retire:** once merged and stable, `/graduate o=features/auth/ p=auth` writes a one-page `auth-decision.md`, keeps your original draft, and moves the rest to `archive/`. Add `h=yes` for an `auth-decision.html` summary to read in a browser; on an already graduated feature it writes only the HTML.
 - **Session end:** `/handoff o=sessions/2026-05-23-auth.md n="Begin auth-task-02"` writes a resumable session document.
 
 ## Other skills
@@ -184,7 +184,7 @@ Every stage of `/orchestrate` is its own skill:
 | `task-review` | one task file | review report (read-only) |
 | `task-verify` | one task file | pass/fail report (read-only) |
 | `pr` | branch commits (+ `tasks/feedback/`) | PR body (model-invoked) |
-| `graduate` | shipped feature dir + prefix | `<p>-decision.md` + `archive/` |
+| `graduate` | shipped feature dir + prefix | `<p>-decision.md` + `archive/` (+ `<p>-decision.html`) |
 | `handoff` | session state | `sessions/<name>.md` |
 | `project-principles` | project rules | `overview/principles.md` |
 | `conversation` | optional existing conversation | `<o>.md` + `<o>-qa.md` (+ `<o>.html`) |
@@ -207,6 +207,7 @@ Every stage of `/orchestrate` is its own skill:
 | `e` | executor (`e=tdd`) | execute-tasks |
 | `to` | last task number, inclusive | execute-tasks |
 | `r` / `v` | run task-review / task-verify (`yes`) | execute-tasks |
+| `h` | also write the HTML decision record (`yes`) | graduate |
 | `d` | detail level `01`-`05` | detail-level, conversation |
 | `n` | next-session purpose | handoff |
 | `id` | backlog item IDs or `all` | refine |

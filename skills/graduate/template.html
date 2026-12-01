@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[Feature Name] - Decision Record</title>
+  <style>
+    /* =======================================================
+       DESIGN TOKENS
+       All colors go through these variables. Dark mode only
+       re-defines the variables, never the component rules.
+    ======================================================= */
+    :root {
+      --bg: #f4f4f1;
+      --surface: #ffffff;
+      --surface-2: #faf9f6;
+      --text: #17181a;
+      --muted: #5f6368;
+      --faint: #8a8d93;
+      --border: #e3e1dc;
+      --border-strong: #c6c3bc;
+      --accent: #1f5fa8;
+      --accent-soft: #eaf2fb;
+      --ok: #1c7a48;
+      --ok-soft: #e8f6ee;
+      --warn: #a96a05;
+      --warn-soft: #fdf3e1;
+      --danger: #b3271f;
+      --danger-soft: #fdecea;
+      --code-fg: #a63d2f;
+      --code-bg: #f3f2ee;
+      --shadow: 0 1px 2px rgba(0,0,0,.05), 0 1px 8px rgba(0,0,0,.03);
+      --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16171a;
+        --surface: #1d1f23;
+        --surface-2: #232529;
+        --text: #e8e8e6;
+        --muted: #a6a9af;
+        --faint: #7e828a;
+        --border: #313439;
+        --border-strong: #4a4e55;
+        --accent: #74a9e6;
+        --accent-soft: #17293d;
+        --ok: #6cc48d;
+        --ok-soft: #162c20;
+        --warn: #e0a94a;
+        --warn-soft: #33270f;
+        --danger: #ef8279;
+        --danger-soft: #35201e;
+        --code-fg: #e8a08d;
+        --code-bg: #26282d;
+        --shadow: none;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+      padding: 2rem 1rem 5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page { max-width: 900px; margin: 0 auto; }
+
+    /* ---------------- Header ---------------- */
+    .header {
+      border-bottom: 3px solid var(--text);
+      padding-bottom: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .header h1 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+    .meta span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.12rem 0.6rem;
+    }
+    .meta .status {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--ok-soft);
+      border-color: transparent;
+      color: var(--ok);
+    }
+    .meta .status.in-progress { background: var(--warn-soft); color: var(--warn); }
+
+    /* ---------------- Sticky section nav ---------------- */
+    .toc {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.5rem 0;
+      margin-bottom: 1.5rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .toc a {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+    }
+    .toc a:hover { color: var(--accent); background: var(--accent-soft); }
+
+    /* ---------------- Section headings ---------------- */
+    h2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin: 2.75rem 0 0.9rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ---------------- Inline code / blocks ---------------- */
+    code {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.08em 0.32em;
+      color: var(--code-fg);
+      overflow-wrap: anywhere;
+    }
+    pre {
+      background: #1b1d21;
+      color: #d9d9d4;
+      padding: 0.95rem 1.1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      margin: 0.85rem 0;
+    }
+    pre code { background: none; border: none; color: inherit; padding: 0; font-size: inherit; }
+
+    /* ---------------- Badges ---------------- */
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      vertical-align: 0.08em;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* ---------------- Callouts ---------------- */
+    .callout {
+      margin: 1rem 0;
+      padding: 0.7rem 0.95rem;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      background: var(--accent-soft);
+      font-size: 0.92rem;
+    }
+    .callout-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+    .callout.tip { border-color: var(--ok); background: var(--ok-soft); }
+    .callout.tip .callout-title { color: var(--ok); }
+    .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+    .callout.warn .callout-title { color: var(--warn); }
+    .callout.danger { border-color: var(--danger); background: var(--danger-soft); }
+    .callout.danger .callout-title { color: var(--danger); }
+
+    /* =======================================================
+       DIAGRAMS
+    ======================================================= */
+    .diagram {
+      margin: 1.1rem 0;
+      padding: 1rem 1.1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .diagram-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--faint);
+      margin-bottom: 0.85rem;
+    }
+    .diagram-note { font-size: 0.8rem; color: var(--faint); margin-top: 0.7rem; }
+
+    /* Flow: horizontal pipeline, up to ~5 boxes. Scrolls, never wraps.
+       Arrows are drawn by CSS - do NOT write arrow elements. */
+    .flow { display: flex; align-items: stretch; gap: 1.7rem; overflow-x: auto; padding-bottom: 0.3rem; }
+    .flow-box {
+      position: relative;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      padding: 0.5rem 0.9rem;
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: center;
+    }
+    .flow-box + .flow-box::before {
+      content: "";
+      position: absolute;
+      left: -1.7rem;
+      top: 50%;
+      width: 1.7rem;
+      height: 1.5px;
+      background: var(--border-strong);
+    }
+    .flow-box + .flow-box::after {
+      content: "";
+      position: absolute;
+      left: -0.62rem;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-top: 1.5px solid var(--border-strong);
+      border-right: 1.5px solid var(--border-strong);
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .flow-box.secondary { border-color: var(--border-strong); color: var(--muted); }
+    .flow-box.highlight { background: var(--accent-soft); }
+    .flow-box.added { border-style: dashed; border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+    .flow-arrow { display: none; } /* legacy: arrows are CSS-drawn */
+
+    /* Steps: vertical numbered pipeline. Use instead of .flow when there
+       are more than 5 stages or the stage labels are long. */
+    .steps { counter-reset: step; list-style: none; margin: 0; }
+    .steps li {
+      position: relative;
+      margin-left: 0.9rem;
+      padding: 0.15rem 0 0.85rem 2.35rem;
+      border-left: 1.5px solid var(--border-strong);
+      font-size: 0.9rem;
+    }
+    .steps li:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .steps li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: -0.9rem;
+      top: 0;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+    }
+    .steps li.added::before { background: var(--ok); }
+    .steps li.muted::before { background: var(--border-strong); color: var(--text); }
+    .steps .step-label { font-weight: 600; }
+    .steps .step-note { color: var(--muted); font-size: 0.85rem; display: block; }
+
+    /* Layer stack: top-to-bottom architecture */
+    .layer-stack { display: flex; flex-direction: column; gap: 4px; }
+    .layer {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.87rem;
+      font-weight: 600;
+      border-radius: 4px;
+      border-left: 4px solid;
+    }
+    .layer .layer-note { font-weight: 400; font-size: 0.8rem; opacity: 0.8; text-align: right; }
+    .layer-1 { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .layer-2 { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+    .layer-3 { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+    .layer-4 { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+    .layer-5 { background: var(--surface); color: var(--muted); border-color: var(--border-strong); }
+
+    /* Comparison grid: set --cols for 3+ options */
+    .grid-diagram { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 0.4rem; }
+    .grid-cell {
+      padding: 0.55rem 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.87rem;
+    }
+    .grid-cell.header-cell {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      border-color: var(--accent);
+      text-align: center;
+    }
+    .grid-cell.pro::before { content: "\2713"; color: var(--ok); font-weight: 700; margin-right: 0.4rem; }
+    .grid-cell.con::before { content: "\2715"; color: var(--danger); font-weight: 700; margin-right: 0.4rem; }
+    @media (max-width: 620px) { .grid-diagram { grid-template-columns: 1fr; } }
+
+    /* ---------------- Data tables ---------------- */
+    .table-wrap { overflow-x: auto; margin: 0.85rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tbody tr:hover td { background: var(--surface-2); }
+
+    /* ---------------- Summary and record lists ---------------- */
+    .summary p { margin-bottom: 0.95rem; color: var(--text); }
+    .summary p:last-child { margin-bottom: 0; }
+
+    .record-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .record-list li {
+      padding: 0.55rem 0.85rem;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 5px 5px 0;
+      box-shadow: var(--shadow);
+    }
+    .record-list li strong { font-weight: 700; }
+    .record-list .why { display: block; color: var(--muted); font-size: 0.9rem; }
+    .record-list.rejected li { border-left-color: var(--danger); }
+    .record-list.gotchas li { border-left-color: var(--warn); background: var(--warn-soft); box-shadow: none; }
+
+    a { color: var(--accent); }
+
+    /* ---------------- Print ---------------- */
+    @media print {
+      body { background: #fff; padding: 0; font-size: 11pt; }
+      .toc { display: none; }
+      .diagram, .record-list li { break-inside: avoid; box-shadow: none; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>[Feature Name] - Decision Record</h1>
+    <div class="meta">
+      <span>Shipped: [date, same as the Markdown]</span>
+      <span class="status">Implemented</span>
+    </div>
+  </div>
+
+  <!-- SECTION NAV (drop a link if its section is omitted) -->
+  <nav class="toc">
+    <a href="#what">What it does</a>
+    <a href="#decisions">Decisions</a>
+    <a href="#rejected">Rejected</a>
+    <a href="#gotchas">Gotchas</a>
+  </nav>
+
+  <div class="callout">
+    <div class="callout-title">Snapshot</div>
+    <p>Decisions as of the shipped date, not maintained. The code and its tests are the source of truth for current behavior. Full record with file paths and commits: <a href="./[p]-decision.md">[p]-decision.md</a>.</p>
+  </div>
+
+  <h2 id="what">What it does</h2>
+  <div class="summary">
+    <p>[1-2 short sentences, behavior only.]</p>
+  </div>
+
+  <!-- One <li> per entry in the Markdown, same order, shorter words.
+       No file paths, commit refs or question tags.
+       Missing rationale: "Rationale not recorded." in .why. -->
+  <h2 id="decisions">Key decisions</h2>
+  <ul class="record-list">
+    <li><strong>[Chose X over Y]</strong><span class="why">[Why, one short sentence.]</span></li>
+    <li><strong>[Decision]</strong><span class="why">[Why]</span></li>
+  </ul>
+
+  <h2 id="rejected">Rejected alternatives</h2>
+  <ul class="record-list rejected">
+    <li><strong>[Option]</strong><span class="why">[Why not, one short sentence.]</span></li>
+  </ul>
+
+  <h2 id="gotchas">Constraints &amp; gotchas</h2>
+  <ul class="record-list gotchas">
+    <li>[Something a future reader would otherwise trip on, one or two sentences.]</li>
+  </ul>
+
+  <!-- -------------------------------------------------------
+    PATTERN LIBRARY - copy a pattern into a section only where it shows
+    something the lists don't. Most records need none.
+    Remove this comment section from generated output.
+
+    Readability rules:
+    - Prefer a table over a bullet list whenever every item carries the same
+      two or three attributes (file + note, option + cost + latency).
+    - Prefer .steps over .flow for any pipeline with more than 5 stages.
+    - Never write arrow characters inside a .flow: CSS draws the connectors.
+    - One diagram per idea. A diagram that only repeats the paragraph above
+      it is noise, delete it.
+  ------------------------------------------------------- -->
+
+  <!--
+  FLOW (short horizontal pipeline, up to 5 boxes, no arrow elements):
+  <div class="diagram">
+    <div class="diagram-title">Request Flow</div>
+    <div class="flow">
+      <div class="flow-box">Client</div>
+      <div class="flow-box highlight">Auth Middleware</div>
+      <div class="flow-box">Handler</div>
+      <div class="flow-box secondary">Database</div>
+    </div>
+    <div class="diagram-note">Optional one-line reading aid.</div>
+  </div>
+
+  STEPS (vertical numbered pipeline; use beyond 5 stages or with long labels.
+  Class "added" marks a proposed new stage, "muted" an unchanged one):
+  <div class="diagram">
+    <div class="diagram-title">Query Pipeline</div>
+    <ol class="steps">
+      <li><span class="step-label">Resolve config</span><span class="step-note">service.go:48</span></li>
+      <li><span class="step-label">Build prompt</span><span class="step-note">prompt.go:131</span></li>
+      <li class="added"><span class="step-label">New stage</span><span class="step-note">proposed</span></li>
+    </ol>
+  </div>
+
+  LAYER STACK (top-to-bottom architecture, note column optional):
+  <div class="diagram">
+    <div class="diagram-title">Architecture Layers</div>
+    <div class="layer-stack">
+      <div class="layer layer-1">API / HTTP Handlers <span class="layer-note">controller/</span></div>
+      <div class="layer layer-2">Service / Business Logic <span class="layer-note">service/</span></div>
+      <div class="layer layer-3">Repository / Data Access <span class="layer-note">repository/</span></div>
+      <div class="layer layer-4">Database</div>
+    </div>
+  </div>
+
+  COMPARISON GRID (set --cols for 3+ options; .pro and .con add check/cross marks):
+  <div class="diagram">
+    <div class="diagram-title">Approach Comparison</div>
+    <div class="grid-diagram" style="--cols:2">
+      <div class="grid-cell header-cell">Option A</div>
+      <div class="grid-cell header-cell">Option B</div>
+      <div class="grid-cell pro">Simpler implementation</div>
+      <div class="grid-cell pro">More flexible</div>
+      <div class="grid-cell con">Less control</div>
+      <div class="grid-cell con">More boilerplate</div>
+    </div>
+  </div>
+
+  DATA TABLE (always wrap in .table-wrap so it scrolls on narrow screens):
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Column 1</th><th>Column 2</th><th>Column 3</th></tr></thead>
+      <tbody>
+        <tr><td>Row 1 A</td><td>Row 1 B</td><td>Row 1 C</td></tr>
+        <tr><td>Row 2 A</td><td>Row 2 B</td><td>Row 2 C</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  CALLOUT (variants: default, tip, warn, danger):
+  <div class="callout warn">
+    <div class="callout-title">Trade-off</div>
+    <p>Text of the caveat.</p>
+  </div>
+
+  BADGE (inline verdict marker; variants: default, ok, warn, danger):
+  <h4>Option B <span class="badge ok">Recommended</span></h4>
+  -->
+
+</div>
+</body>
+</html>
