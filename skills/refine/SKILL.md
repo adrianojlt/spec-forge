@@ -95,6 +95,11 @@ One line per processed item: ID, new status, tier, route, number of open questio
 - one go: a prompt ready to paste in a session at `$c`: `implement <item file> (Findings, Decisions, Understanding)`.
 - /orchestrate: `/orchestrate i=<item file> o=features/<slug>/ p=<prefix>`.
 
+When at least one processed item is still ❓, end the report with: `Answer in the item files, then type next here to run the next round with the same arguments.`
+
+### 5. Next round
+In the same session, a message that is exactly `next` starts the next round: run again from step 1 with the same `$i`, `$id` and `$c`. Any other message is not a run; answer it as a normal chat message.
+
 ## Normalize (`m=normalize`)
 Rewrite `$i` into the canonical format without losing text.
 

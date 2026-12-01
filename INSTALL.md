@@ -57,7 +57,7 @@ Copies this repo's `rules/global.md` into `~/.claude/CLAUDE.md` (Claude Code),
 (Antigravity), so the behavioral guidelines apply to all sessions.
 
 The content is written as a managed block between
-`<!-- BEGIN spec-forge -->` and `<!-- END spec-forge -->` markers. Only that
+`<!-- BEGIN spec-forge (managed by install-rules) -->` and `<!-- END spec-forge -->` markers. Only that
 block is replaced on re-run; everything else in those files is preserved.
 
 macOS/Linux:

@@ -46,7 +46,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="480.0" y="526.0" text-anchor="start" class="m">/graduate</text>
 <path d="M670,140 C720,140 720,164 672,164" class="e" marker-end="url(#a)"/>
 <text x="724" y="148" text-anchor="start" class="s">you answer in the item file,</text>
-<text x="724" y="164" text-anchor="start" class="s">then rerun /refine</text>
+<text x="724" y="164" text-anchor="start" class="s">then type next (same session)</text>
 <path d="M680,244 L690,244 L690,500 L680,500" class="e"/>
 <text x="702" y="362" text-anchor="start" class="m">/orchestrate</text>
 <text x="702" y="380" text-anchor="start" class="s">drives spec, tasks</text>

@@ -44,7 +44,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="635.0" y="229.0" text-anchor="middle" class="t">You answer in the item file</text>
 <text x="635.0" y="247.0" text-anchor="middle" class="s">Answer: rec / A / B, or ## Notes</text>
 <path d="M510,232 L360,232 L360,106" class="e" marker-end="url(#a)"/>
-<text x="372" y="222" text-anchor="start" class="l">rerun /refine</text>
+<text x="372" y="222" text-anchor="start" class="l">type next</text>
 <path d="M760,232 L848,232" class="e" marker-end="url(#a)"/>
 <text x="794" y="224" text-anchor="middle" class="l">drop: yes</text>
 <rect x="850" y="200" width="140" height="64" rx="8" class="stop" stroke-width="1.5"/>

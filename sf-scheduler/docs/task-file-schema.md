@@ -25,7 +25,7 @@ Focus on token expiry and session handling. Produce a findings report.
 | Field        | Type    | Required | Default            | Meaning |
 |--------------|---------|----------|--------------------|---------|
 | `title`      | string  | yes      | -                  | Human-readable name of the task. |
-| `task-type`  | enum    | yes      | -                  | One of `analysis`, `review`, `implementation`. |
+| `task-type`  | enum    | yes      | -                  | One of `analysis`, `review`, `implementation`, `prompt`. |
 | `path`       | string  | yes      | -                  | Target code location. Absolute, or `~`-expanded. |
 | `instructions` | -     | -        | -                  | Not a frontmatter key: the markdown **body** after the frontmatter is the instructions. |
 | `active`     | bool    | no       | `true`             | If `false`, the launcher skips the task. |
@@ -106,6 +106,7 @@ A task is eligible to run now when ALL hold:
 1. `active` is `true`.
 2. Current local time is inside `hours` (or `hours` is absent).
 3. `run_count` < `max-runs` (else `exhausted`).
-4. No other launcher holds the task's lock (double-run guard).
+4. Current local time is at or after `run-at` (or `run-at` is absent).
+5. No other launcher holds the task's lock (double-run guard).
 
-Rules 1 to 3 are checked again once the lock is held, right before the run: the folder scan can be many minutes old by then.
+Rules 1 to 4 are checked again once the lock is held, right before the run: the folder scan can be many minutes old by then.

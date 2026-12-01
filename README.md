@@ -61,21 +61,24 @@ Item: [items/MODB-3-vidsrc-alternatives.md](items/MODB-3-vidsrc-alternatives.md)
 Implement more than one source, so playback survives when vidsrc is down.
 ```
 
-**Item file.** Findings (with `file:line`), tier, route, verdict, and up to 5 questions per round, each with options and one recommended. Answer with `Answer: rec` (take the recommendation), a letter, or free text; or write context in `## Notes`. Answered questions move to `## Decisions`. When nothing is open, refine writes `## Understanding` and asks you to confirm it; the item turns 🟢 only after `Answer: yes`. Answers that sound like best practice rather than what you want are re-asked, and after 3 rounds without rising confidence refine asks you to step back.
+**Item file.** Findings (with `file:line`), tier, route, verdict, and up to 5 questions per round, each with options and one recommended. Answer with `Answer: rec` (the recommendation), a letter, or free text, or write context in `## Notes`. Answered questions move to `## Decisions`. When nothing is open, refine writes `## Understanding`; the item turns 🟢 only after `Answer: yes`. Best-practice answers ("scalable", "the standard way") are re-asked, and after 3 rounds without rising confidence refine asks you to step back.
 
-**Route.** `/orchestrate` when the change adds a module, a dependency, contract or schema, touches security or a public API, or spans more than ~5 files. Otherwise `one go`: one session implements it straight from the item file, no spec or task files. The route is provisional while questions are open; for a 🟢 item the report gives a paste-ready `implement <item file>` prompt or the `/orchestrate` command.
+**Next round.** Answer in the item files, then type `next` in the same session: refine runs again with the same arguments. Only the exact word `next` starts a run. Without `id`, refine picks up every item you answered and skips the rest.
+
+**Route.** `/orchestrate` when the change adds a module, a dependency, contract or schema, touches security or a public API, or spans more than ~5 files. Otherwise `one go`: one session implements straight from the item file. For a 🟢 item the report gives the `implement <item file>` prompt or the `/orchestrate` command.
 
 ```
 /refine i=MoDb/backlog/modb-backlog.md m=normalize            # once: convert a backlog to the format above
 /refine i=MoDb/backlog/modb-backlog.md                        # all eligible items, up to 3 in parallel
 /refine i=MoDb/backlog/modb-backlog.md id=MODB-3 c=~/src/mine/modb
+next                                                          # same session: next round
 ```
 
-Read-only on the codebase. It changes only item files and, in the backlog, status emojis and `Item:` lines.
+Read-only on the codebase. It writes only item files and, in the backlog, status emojis and `Item:` lines.
 
 ## 2. Stress-test an idea
 
-`/grilling` is a live interview. It opens with a one-line hypothesis of what you want, then asks one question at a time, each with a recommended answer and a confidence number. Facts come from the code; decisions are yours. It stops when it can predict your next three answers, restates the understanding (outcome, user, why now, success, constraint, out of scope) and waits for an explicit yes ("sounds good" or "sure, let's go" is not one). After the yes it ends the turn and offers the next step; it starts nothing itself.
+`/grilling` is a live interview, the synchronous version of `/refine`. One question at a time, each with a recommended answer and a confidence number; facts come from the code, decisions are yours. It stops when it can predict your next three answers, restates the understanding (outcome, user, why now, success, constraint, out of scope) and waits for an explicit yes ("sounds good" is not one). It starts nothing itself.
 
 ![grilling flow](docs/diagrams/grilling.svg)
 
@@ -84,8 +87,6 @@ Nothing is written unless you pass `o=`. A saved summary is a valid `/orchestrat
 ```
 /grilling i=inbox/idea.md o=features/auth/auth-understanding.md
 ```
-
-`/refine` is the asynchronous version of the same interview, for backlog items.
 
 ## 3. Build a feature
 
@@ -112,7 +113,7 @@ Nothing is written unless you pass `o=`. A saved summary is a valid `/orchestrat
 
 ### Execution: /execute-tasks
 
-Runs a contiguous range of task files unattended. It writes no code itself: each task goes to a fresh executor subagent. It then validates the task itself: a floor check of the diff (tests skipped, deleted or emptied, new suppression comments, stubs, loosened config all fail the task), then the task's `Validate` commands and the Definition of Done commands of `overview/principles.md`, judged by exit code alone. So a task is never committed on the executor's word alone. Optional gates run in a separate checker subagent, and each passing task gets one local commit.
+Runs a contiguous range of task files unattended. Each task goes to a fresh executor subagent; the run then checks the result itself, so nothing is committed on the executor's word: a floor check of the diff (tests skipped, deleted or emptied, new suppression comments, stubs, loosened config fail the task), then the task's `Validate` and the DoD commands, judged by exit code. Optional review and verify run in a separate checker subagent. Each passing task gets one local commit.
 
 ![execute-tasks loop](docs/diagrams/execute-tasks.svg)
 
@@ -156,45 +157,32 @@ Every stage of `/orchestrate` is its own skill:
 - **Retire:** once merged and stable, `/graduate o=features/auth/ p=auth` writes a one-page `auth-decision.md`, keeps your original draft, and moves the rest to `archive/`. Add `h=yes` for an `auth-decision.html` summary to read in a browser; on an already graduated feature it writes only the HTML.
 - **Session end:** `/handoff o=sessions/2026-05-23-auth.md n="Begin auth-task-02"` writes a resumable session document.
 
-## Other skills
-
-| Skill | What it does |
-|-------|--------------|
-| `/project-principles o=overview/principles.md` | Short, durable project rules that `orchestrate` and the executors treat as binding, plus the Definition of Done commands every task must pass |
-| `/conversation o=overview/conversations/<topic>` | Read-only Q&A about the codebase; on "save" writes `<o>.md` + `<o>-qa.md`, "save html" adds `<o>.html` |
-| `/improve-codebase-architecture` | Finds shallow modules, scattered concepts and tight coupling; writes `architecture-report.md` |
-| `/detail-level d=<01-05>` | Caps how much the agent writes per chat turn; `more detail` expands one answer, `d=5` is off |
-| `/teach` | Stateful learning workspace (lessons, learning records, references) over many sessions |
-| `/coding-principles`, `/<lang>-coding-standards` | Code guidelines: generic, Java, Go, Rust, Swift, TypeScript, Python, Kotlin |
-| `sf-scheduler` | Unattended tasks while you are away: drop a task file in a watched folder. See [sf-scheduler/README.md](sf-scheduler/README.md) |
-
 ## Reference
 
 ### Skills
 
-| Skill | Input | Output |
-|-------|-------|--------|
-| `refine` | backlog file (+ item IDs) | `backlog/items/<ID>-<slug>.md`, backlog statuses |
-| `grilling` | idea, plan or decision | confirmed understanding (file only with `o=`) |
-| `orchestrate` | idea, draft, item or summary | spec, tasks, committed code |
-| `plan-tasks` | approved spec | `tasks/todo/<p>-task-NN.md` |
-| `execute-tasks` | first task file + last task number | executed range, one commit per task |
-| `task-execute` | one task file | code, task moved to `tasks/done/` |
-| `tdd` | one task file | code + tests, task moved to `tasks/done/` |
-| `task-review` | one task file | review report (read-only) |
-| `task-verify` | one task file | pass/fail report (read-only) |
-| `pr` | branch commits (+ `tasks/feedback/`) | PR body (model-invoked) |
-| `graduate` | shipped feature dir + prefix | `<p>-decision.md` + `archive/` (+ `<p>-decision.html`) |
-| `handoff` | session state | `sessions/<name>.md` |
-| `project-principles` | project rules | `overview/principles.md` |
-| `conversation` | optional existing conversation | `<o>.md` + `<o>-qa.md` (+ `<o>.html`) |
-| `improve-codebase-architecture` | current directory | `architecture-report.md` |
-| `detail-level` | level `01`-`05` | shorter chat answers, no files |
-| `teach` | topic | teaching workspace |
-| `sf-scheduler-run` | sf-scheduler task file + results dir | `report.md` or `summary.md` (launcher-invoked) |
-| `angular-clean-code` | Angular code | review findings + safe refactors |
-| `react-clean-code` | React code | review findings + safe refactors |
-| coding standards | code | guidelines |
+| Skill | Input -> output |
+|-------|-----------------|
+| `refine` | backlog file (+ item IDs) -> `backlog/items/<ID>-<slug>.md`, backlog statuses |
+| `grilling` | idea, plan or decision -> confirmed understanding (file only with `o=`) |
+| `orchestrate` | idea, draft, item or summary -> spec, tasks, committed code |
+| `plan-tasks` | approved spec -> `tasks/todo/<p>-task-NN.md` |
+| `execute-tasks` | first task file + last task number -> one commit per task |
+| `task-execute` / `tdd` | one task file -> code (`tdd`: tests first), task moved to `tasks/done/` |
+| `task-review` / `task-verify` | one task file -> review / Given/When/Then pass-fail report (read-only) |
+| `pr` | branch commits (+ `tasks/feedback/`) -> PR body (model-invoked) |
+| `graduate` | shipped feature dir + prefix -> `<p>-decision.md` (+ `.html` with `h=yes`), rest to `archive/` |
+| `handoff` | session state -> resumable `sessions/<name>.md` |
+| `project-principles` | project rules -> `overview/principles.md`: binding rules + DoD commands every task must pass |
+| `conversation` | read-only Q&A -> on "save" `<o>.md` + `<o>-qa.md`, "save html" adds `<o>.html` |
+| `improve-codebase-architecture` | current directory -> `architecture-report.md` (shallow modules, scattered concepts, tight coupling) |
+| `detail-level` | `d=01`-`05` -> shorter chat answers; `more detail` expands one answer, `d=5` is off |
+| `teach` | topic -> stateful learning workspace (lessons, learning records, references) |
+| `sf-scheduler-run` | sf-scheduler task file + results dir -> `report.md` or `summary.md` (launcher-invoked) |
+| `angular-clean-code`, `react-clean-code` | Angular / React code -> review findings + safe refactors |
+| `coding-principles`, `<lang>-coding-standards` | guidelines: generic, Java, Go, Rust, Swift, TypeScript, Python, Kotlin |
+
+`sf-scheduler` (not a skill) runs tasks unattended while you are away: drop a task file in a watched folder or give it a `run-at`. See [sf-scheduler/README.md](sf-scheduler/README.md).
 
 ### Arguments
 
