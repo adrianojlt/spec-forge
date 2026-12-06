@@ -1,7 +1,7 @@
 ---
 name: orchestrate
 description: "Take a feature from idea to committed code: size the change, interview, one spec with an approval gate, task files, then an unattended execute-tasks run. Ceremony scales with the change; trivial ones are sent back to be made directly."
-argument-hint: "[i=<idea-file>] [o=<output-dir>] [p=<prefix>] [c=<codebase>]"
+argument-hint: "[i=<idea-file>] [o=<output-dir>] [p=<prefix>] [c=<codebase>] [auto=yes]"
 disable-model-invocation: true
 ---
 
@@ -26,9 +26,10 @@ This is the only skill that produces a spec. To plan without executing, stop at 
 - `$o` - feature directory for all artifacts (e.g. `features/auth/`). Ask if missing.
 - `$p` - prefix for artifact filenames and task IDs. If missing, use the last segment of `$o` and say so.
 - `$c` - codebase root: the git repository where the code is written and committed. Optional, defaults to the current working directory. `$o` may be inside it or in another repo.
+- `$auto` - `yes` to run with nobody watching (as `/refine ... mode=2` does): no question in chat, both gates pass on their own (see Auto). Omit for the gated run.
 
 ## Rules
-- Two gates: spec approval (step 2) and task confirmation (step 4). Tier small merges them into one approval; no tier skips them. Advance only on an explicit yes.
+- Two gates: spec approval (step 2) and task confirmation (step 4). Tier small merges them into one approval; no tier skips them. Advance only on an explicit yes. The only exception is `auto=yes`.
 - This skill writes the spec and nothing else by hand. Task files belong to `plan-tasks`; code, task status and commits belong to `execute-tasks` and the executor it drives. The only exceptions are creating `tasks/done/` and the optional artifacts commit in step 4.
 - If a delegated skill fails, stop and report. No silent recovery.
 - If the user says stop, stop and report what exists on disk and what remains.
@@ -106,6 +107,15 @@ The run is unattended from here: no questions until `execute-tasks` completes or
 - The `execute-tasks` report as produced: per-task outcomes, commit subjects, stop reason, uncommitted work, pending manual checks.
 - On a halt: the blocked task, its latest report in `tasks/feedback/`, and how to resume (deal with the partial work, then rerun `/execute-tasks` with the same range; done tasks are skipped).
 - Next steps, one line each: open a PR (the `pr` skill), and `/graduate o=<o> p=<p>` once the feature is merged and stable.
+
+## Auto (`auto=yes`)
+The procedure runs as written, with these changes. Never ask in chat; a stop below, or a failed delegated skill, ends the run with the final report.
+- `$i` and `$o` are required: refuse the run without them.
+- Step 0: tier trivial continues as small. The tier line goes to the final report.
+- Step 1: ask nothing. Each decision that `$i` and `$c` do not settle takes your recommended answer, written to the spec's `## Decisions` with `(auto)`.
+- Step 2: set `Status: Approved` without presenting the spec.
+- Step 4: take the default run options (as `go`). A dirty tree with only files under `<o>` written by this run gets the artifacts commit without asking; dirty with anything else stops, as written.
+- Step 6: add the tier and the `(auto)` decisions, so the user can review what was decided for them.
 
 ## Resuming
 State lives on disk. Pick up at the first step whose output is missing:

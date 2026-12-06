@@ -1,7 +1,7 @@
 ---
 name: refine
-description: "Unattended backlog refinement. Explore the codebase for each backlog item, write findings, a verdict, a route (one go or orchestrate) and open questions (each with options and one recommended) to an item file the user answers later. Also normalizes a backlog into the canonical format."
-argument-hint: "i=<backlog.md> [id=<ID,ID|all>] [c=<codebase>] [m=normalize]"
+description: "Unattended backlog refinement. Explore the codebase for each backlog item, write findings, a verdict, a route (one go or orchestrate) and open questions (each with options and one recommended) to an item file the user answers later. With auto=yes it takes every recommended answer itself, and with mode=1|2 it also implements. Also normalizes a backlog into the canonical format."
+argument-hint: "i=<backlog.md> [id=<ID,ID|all>] [c=<codebase>] [auto=yes] [mode=1|2] [normalize=yes]"
 disable-model-invocation: true
 ---
 
@@ -27,7 +27,9 @@ It is `grilling` made asynchronous: same recommended answers, confidence, stop t
 - `$i` - the backlog file (e.g. `MoDb/backlog/modb-backlog.md`). Required.
 - `$id` - comma-separated item IDs (`MODB-3,MODB-5`) or `all`. Default `all`.
 - `$c` - codebase root. Optional, defaults to the current working directory.
-- `$m` - `normalize` to rewrite `$i` into the canonical format (see Normalize). Omit to refine.
+- `$auto` - `yes` to answer every question with its recommended option and loop the rounds in one run, up to 🟢 (see Auto mode). Omit to refine as below.
+- `$mode` - implement after auto mode reaches 🟢: `1` one go, `2` `/orchestrate`, whatever `Route:` says (see Implement). Needs `auto=yes` and exactly one `$id`.
+- `$normalize` - `yes` to rewrite `$i` into the canonical format (see Normalize). Omit to refine.
 
 ## Backlog format (canonical)
 ```markdown
@@ -56,17 +58,17 @@ Implement more than one source, so playback survives when vidsrc is down.
 - The status emoji is the only status of the item. Task files track task status; neither mirrors the other.
 
 ## Rules
-- Read-only on the codebase: read, search, read-only shell commands. No edits, no builds that write, no tests that write.
+- Read-only on the codebase: read, search, read-only shell commands. No edits, no builds that write, no tests that write. The only exception is Implement, with `$mode`.
 - Writes only: item files in `items/`, and in `$i` the status emoji and `Item:` line of the processed items. Never change an item's title or description.
 - The run is unattended. Never stop to ask in chat; every question goes to the item file. The only exception is normalize, which needs one confirmation.
 - Facts come from the codebase; decisions are the user's. Never ask what `$c` can answer, never answer your own question.
-- Status transitions owned by refine: 📋 -> ❓, ❓ -> ❓, ❓ -> 🟢 only when the user answered yes to the confirm question, and ❓ -> ❌ only when the user answered yes to a drop question. 🚧 and ✅ belong to the user (or to `orchestrate` / `graduate`).
+- Status transitions owned by refine: 📋 -> ❓, ❓ -> ❓, ❓ -> 🟢 only when the user answered yes to the confirm question (or `yes (auto)` in auto mode), ❓ -> ❌ only when the user answered yes to a drop question, and 🟢 -> 🚧 only after Implement ran. ✅ belongs to the user.
 - Paths in item file headers are relative to the item file's own folder, never absolute.
 
 ## Procedure (refine)
 
 ### 1. Select
-Read `$i`. If it does not follow the canonical format (no `Prefix:`, items that are not `###` headings with an ID), stop and tell the user to run `m=normalize` first.
+Read `$i`. If it does not follow the canonical format (no `Prefix:`, items that are not `###` headings with an ID), stop and tell the user to run `normalize=yes` first.
 
 Eligible items: 📋, and ❓ whose item file has at least one `Answer:` filled or any text in `## Notes`. With `$id`, process only the named items; a named item in another state is reported and skipped.
 
@@ -100,7 +102,39 @@ When at least one processed item is still ❓, end the report with: `Answer in t
 ### 5. Next round
 In the same session, a message that is exactly `next` starts the next round: run again from step 1 with the same `$i`, `$id` and `$c`. Any other message is not a run; answer it as a normal chat message.
 
-## Normalize (`m=normalize`)
+## Auto mode (`auto=yes`)
+For items where the user would take the recommendations anyway. The procedure above runs with these changes; everything not named here is unchanged.
+
+**Arguments.** Check before step 1; on a failure refuse the run, say why, and change nothing. `$mode` without `auto=yes` is refused. `$mode` takes one item: `$id` must name exactly one ID (not `all`, not a list). `$mode` is `1` or `2`. `auto=yes` alone takes any `$id`, as a normal run.
+
+**Eligible.** 📋, and every ❓ item. Drop, step-back and confirm questions are never answered by `rec (auto)`: an item with one of them open and unanswered is skipped as waiting answers.
+
+**Rounds in one run.** Per item, step 2 folds the user's answers and notes as written there. Each round then runs steps 3-8 as written. At the end of a round whose stop test did not pass, and when no stop below applies, every open question is answered with its recommended option and moved to `## Decisions` as `Q<n> (round <r>): <question> -> rec (auto): <option text>`, and the next round starts at step 3, in the same run. There is no `next` and no ❓ waiting for the user between rounds.
+
+**Stops.** The item stays ❓ with that round's questions open, unanswered by `rec`, and the report names the reason, when:
+- the round wrote a drop question (step 5): `rec` would drop an item nobody has read the reason for;
+- the floor added a step-back question (step 7): its recommended answer needs the user;
+- 5 rounds of this run pass without passing the stop test;
+- with `$mode` only: the stop test passes but the change touches security or a public API (as listed in `orchestrate/SKILL.md` step 0). The confirm question stays open, its context naming the touch; the user answers it as in a normal run.
+
+**Confirm.** When the stop test passes, record `Q<n> (round <r>): Is the Understanding right? -> yes (auto)` in `## Decisions` and set the item 🟢.
+
+**Report.** As step 4, with `auto` and the number of rounds of this run per item, and the stop reason for each item left ❓. Without `$mode` the run ends there: the user implements the 🟢 items by hand from the report.
+
+## Implement (`mode=1|2`)
+Runs after step 3, only when auto mode left the one item 🟢. Unattended: never ask in chat, never push, never set ✅.
+
+**mode=1, one go.**
+1. In `$c`: it is a git repository and `git status --porcelain` lists nothing but files this run wrote (the item file and `$i`, when they live in `$c`). Otherwise stop: the item stays 🟢, and the report lists the dirty paths.
+2. A fresh subagent implements, with the prompt `implement <item file> (Findings, Decisions, Understanding)`, `$c` as working directory, and these limits: no git writes of any kind, nothing outside what the item needs. It returns `done`, or `failed` with the reason.
+3. Set the item 🚧 in `$i` and in the item file's `Status:`.
+4. `done`: one local commit in `$c`, `git add -A`, title `<ID> <item title>`, a single line with no trailer or tool footer. `failed`: commit nothing; the work stays uncommitted in `$c`.
+
+**mode=2, orchestrate.** Read and follow `orchestrate/SKILL.md` with `i=<item file> o=<project>/features/<slug>/ p=<ID> auto=yes`, and `c=<c>` when `$c` was given. `<project>` is the folder that holds the backlog's folder, so `features/` sits next to it; `<slug>` is the item file's slug. When orchestrate ends, complete or halted, set the item 🚧 in `$i` and in the item file's `Status:`.
+
+**Report.** The item's line from step 4, then: the mode, the outcome (commit subject, or for mode=2 the orchestrate final report), and on a failure the reason and the uncommitted paths in `$c`. Next step: review the work, then set ✅ yourself.
+
+## Normalize (`normalize=yes`)
 Rewrite `$i` into the canonical format without losing text.
 
 **Empty file.** If `$i` is empty or whitespace only, write the base structure and stop: title `# <Project> Backlog` with the project folder name, `Prefix:` (step 1), `Legend:`, and the empty `## Bugs`, `## Minor`, `## Major` sections, in the order of the canonical format. No confirmation: there is no text to lose. Report the prefix used.

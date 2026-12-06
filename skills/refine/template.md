@@ -2,7 +2,7 @@
 
 Backlog: [relative path to the backlog, e.g. ../modb-backlog.md] (title and description: `### [ID]` there)
 Kind: [Bug | Minor | Major]
-Status: [📋 Todo | ❓ Waiting answers | 🟢 Ready | ❌ Dropped]
+Status: [📋 Todo | ❓ Waiting answers | 🟢 Ready | 🚧 In progress | ❌ Dropped]
 Round: [n]
 Tier: [trivial | small | standard] - [signal that set it]
 Route: [one go | /orchestrate] - [signal that set it] [(provisional) while questions are open]

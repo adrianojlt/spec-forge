@@ -97,14 +97,18 @@ Implement more than one source, so playback survives when vidsrc is down.
 
 **Route.** `/orchestrate` when the change adds a module, a dependency, contract or schema, touches security or a public API, or spans more than ~5 files. Otherwise `one go`: one session implements straight from the item file. For a 🟢 item the report gives the `implement <item file>` prompt or the `/orchestrate` command.
 
+**Auto.** `auto=yes` answers every question with its recommendation (`rec (auto)` in Decisions), loops the rounds in one run and confirms the Understanding as `yes (auto)`, so items reach 🟢 without you. It stops and leaves the item ❓ on a drop question, on the step-back question, or after 5 rounds. Add `mode=1` (one go: a fresh subagent implements from the item file, one local commit titled `<ID> <title>`) or `mode=2` (`/orchestrate ... auto=yes` into `features/<slug>/` next to the backlog folder) to implement too, whatever `Route:` says. `mode` needs `auto=yes` and one `id`; it also stops on a security or public-API touch and needs a clean tree in `c`. The item ends 🚧, also on a failure, which stays uncommitted; you review and set ✅. Never pushes.
+
 ```
-/refine i=MoDb/backlog/modb-backlog.md m=normalize            # once: convert a backlog to the format above
+/refine i=MoDb/backlog/modb-backlog.md normalize=yes          # once: convert a backlog to the format above
 /refine i=MoDb/backlog/modb-backlog.md                        # all eligible items, up to 3 in parallel
 /refine i=MoDb/backlog/modb-backlog.md id=MODB-3 c=~/src/mine/modb
 next                                                          # same session: next round
+/refine i=MoDb/backlog/modb-backlog.md auto=yes               # all eligible items to 🟢 on the recommendations
+/refine i=MoDb/backlog/modb-backlog.md id=MODB-6 auto=yes mode=1 c=~/src/mine/modb
 ```
 
-Read-only on the codebase. It writes only item files and, in the backlog, status emojis and `Item:` lines.
+Read-only on the codebase, except `mode`. It writes only item files and, in the backlog, status emojis and `Item:` lines.
 
 ## 3. Stress-test an idea
 
@@ -120,7 +124,7 @@ Nothing is written unless you pass `o=`. A saved summary is a valid `/orchestrat
 
 ## 4. Build a feature
 
-`/orchestrate` takes an idea to committed code with two human gates: approve the spec, then confirm the task list and run options.
+`/orchestrate` takes an idea to committed code with two human gates: approve the spec, then confirm the task list and run options. With `auto=yes` (needs `i` and `o`) it asks nothing: interview gaps take its recommended answers, marked `(auto)` in the spec's Decisions, and both gates pass with the defaults. `/refine ... mode=2` calls it this way.
 
 ![orchestrate flow](docs/diagrams/orchestrate.svg)
 
@@ -207,7 +211,7 @@ Every stage of `/orchestrate` is its own skill:
 | `project-principles` | project rules -> `overview/principles.md`: binding rules + DoD commands every task must pass |
 | `conversation` | read-only Q&A -> on "save" `<o>.md` + `<o>-qa.md`, "save html" adds `<o>.html` |
 | `improve-codebase-architecture` | current directory -> `architecture-report.md` (shallow modules, scattered concepts, tight coupling) |
-| `detail-level` | `d=01`-`05` -> shorter chat answers; `more detail` expands one answer, `d=5` is off |
+| `detail-level` | `d=01`-`05` (no `d`: `01`) -> shorter chat answers; `more detail` expands one answer, `d=5` is off |
 | `teach` | topic -> stateful learning workspace (lessons, learning records, references) |
 | `sf-scheduler-run` | sf-scheduler task file + results dir -> `report.md` or `summary.md` (launcher-invoked) |
 | `angular-clean-code`, `react-clean-code` | Angular / React code -> review findings + safe refactors |
@@ -231,4 +235,6 @@ Every stage of `/orchestrate` is its own skill:
 | `n` | next-session purpose | handoff |
 | `id` | backlog item or idea IDs, or `all` | incubate, refine |
 | `b` | ideas backlog | incubate |
-| `m` | mode (`normalize`) | refine |
+| `normalize` | rewrite the backlog into the canonical format (`yes`) | refine |
+| `auto` | take every recommended answer, no gates (`yes`) | refine, orchestrate |
+| `mode` | implement after `auto=yes`: `1` one go, `2` orchestrate | refine |

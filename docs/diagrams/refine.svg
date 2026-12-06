@@ -19,7 +19,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <rect x="20" y="40" width="190" height="64" rx="8" class="file" stroke-width="1.5"/>
 <text x="115.0" y="69.0" text-anchor="middle" class="t">backlog item</text>
 <text x="115.0" y="87.0" text-anchor="middle" class="s">status: todo</text>
-<text x="115" y="128" text-anchor="middle" class="s">(first run: m=normalize)</text>
+<text x="115" y="128" text-anchor="middle" class="s">(first run: normalize=yes)</text>
 <path d="M210,72 L258,72" class="e" marker-end="url(#a)"/>
 <rect x="260" y="40" width="200" height="64" rx="8" class="skill" stroke-width="1.5"/>
 <text x="360.0" y="69.0" text-anchor="middle" class="t">/refine</text>
@@ -38,6 +38,9 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <rect x="850" y="100" width="140" height="64" rx="8" class="skill" stroke-width="1.5"/>
 <text x="920.0" y="127.0" text-anchor="middle" class="t">one go</text>
 <text x="920.0" y="145.0" text-anchor="middle" class="s">implement from item</text>
+<path d="M560,104 L560,150 L410,150 L410,106" class="e d" marker-end="url(#a)"/>
+<text x="485" y="142" text-anchor="middle" class="l">auto=yes: rec</text>
+<text x="920" y="186" text-anchor="middle" class="s">auto=yes mode=1|2 runs it</text>
 <path d="M635,104 L635,198" class="e" marker-end="url(#a)"/>
 <text x="645" y="156" text-anchor="start" class="l">open questions</text>
 <rect x="510" y="200" width="250" height="64" rx="8" class="you" stroke-width="1.5"/>
