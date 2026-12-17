@@ -191,18 +191,22 @@ Skills removed or renamed so far:
 - `to-prd`, `to-issues`, `draft-discussion`, `discussion-analysis`,
   `analysis-plan` removed (folded into `orchestrate` and `plan-tasks`)
 - `bootstrap-spec-project` removed
+- `sf-scheduler-run` removed (tasks now send their markdown body directly as a prompt)
 
 If you installed before any of these changes, clean up with:
 
 ```bash
-cd ~/.claude/skills && rm -rf code-review grill-me to-prd to-issues draft-discussion discussion-analysis analysis-plan bootstrap-spec-project
+cd ~/.claude/skills && rm -rf code-review grill-me to-prd to-issues draft-discussion discussion-analysis analysis-plan bootstrap-spec-project sf-scheduler-run
 ```
 
-For a project install, use `<project>/.claude/skills/` instead of `~/.claude/skills/`.
+For a project install, use `<project>/.claude/skills/` instead of `~/.claude/skills/`. For Antigravity, also clean `~/.gemini/config/skills/`.
 
 PowerShell:
 
 ```powershell
-$old = 'code-review','grill-me','to-prd','to-issues','draft-discussion','discussion-analysis','analysis-plan','bootstrap-spec-project'
-$old | ForEach-Object { Remove-Item -Recurse -Force (Join-Path $env:USERPROFILE ".claude\skills\$_") -ErrorAction SilentlyContinue }
+$old = 'code-review','grill-me','to-prd','to-issues','draft-discussion','discussion-analysis','analysis-plan','bootstrap-spec-project','sf-scheduler-run'
+$old | ForEach-Object {
+    Remove-Item -Recurse -Force (Join-Path $env:USERPROFILE ".claude\skills\$_") -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force (Join-Path $env:USERPROFILE ".gemini\config\skills\$_") -ErrorAction SilentlyContinue
+}
 ```

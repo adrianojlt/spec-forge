@@ -3,14 +3,13 @@
 The launcher owns the deterministic guards here:
 - a hard wall-clock timeout that kills a runaway run,
 - an optional spend cap (`max-budget-usd`), handed to the agent CLI to enforce,
-- branch isolation for `implementation` tasks (the agent runs in a dedicated git
+- optional branch isolation (`worktree: true`: the agent runs in a dedicated git
   worktree on its own branch, so the repo's default branch is physically
   untouched, enforced by code rather than trusted to the agent), and
-- an outcome always recorded on disk (results, a STOPPED marker, or a FAILED
-  marker).
+- an outcome always recorded on disk (`agent.log`, plus a `STOPPED` or `FAILED`
+  marker when a run does not finish cleanly).
 
-The actual task work is delegated to the headless agent via the
-`sf-scheduler-run` skill.
+The markdown body is sent verbatim as the prompt to the headless agent.
 """
 
 from __future__ import annotations
@@ -27,7 +26,6 @@ from pathlib import Path
 from .state import TaskState, load_state, save_state
 from .taskfile import TaskSpec
 
-SKILL_REF = "sf-scheduler-run"
 DEFAULT_TIMEOUT_SECONDS = 1800
 
 CommandBuilder = Callable[[TaskSpec, Path, Path], list[str]]
@@ -52,18 +50,7 @@ def run_dir_for(task_file: Path, run_number: int) -> Path:
 def default_command(spec: TaskSpec, task_file: Path, run_dir: Path) -> list[str]:
     """Build the headless agent command for a task's provider."""
     # TODO: add spec.model and pass --model <model> here when per-task model selection is implemented
-    if spec.task_type == "prompt":
-        # The body is the prompt: a slash command, a skill call or free text.
-        prompt = spec.instructions
-    else:
-        prompt = (
-            f"Use the {SKILL_REF} skill to perform this scheduled task.\n"
-            f"Task file: {task_file}\n"
-            f"Task type: {spec.task_type}\n"
-            f"Target path: {spec.path}\n"
-            f"Token budget: {spec.max_tokens}\n"
-            f"Write all outputs into: {run_dir}\n"
-        )
+    prompt = spec.instructions
     if spec.provider == "claude":
         cmd = ["claude", "-p", prompt]
         if spec.permission_mode is not None:
@@ -77,8 +64,6 @@ def default_command(spec: TaskSpec, task_file: Path, run_dir: Path) -> list[str]
             cmd += ["--mode", spec.permission_mode]
         if spec.auto:
             cmd.append("--dangerously-skip-permissions")
-        if spec.task_type != "prompt":
-            cmd += ["--add-dir", str(task_file.parent)]
         return cmd
     cmd = ["opencode", "run"]
     if spec.auto:
@@ -110,11 +95,11 @@ def run_task(
         return _finish(task_file, run_number, run_dir, now, "error", marker="FAILED",
                        message=f"target path does not exist: {spec.path}\n")
 
-    # Set up the working directory. Implementation tasks run in an isolated git
-    # worktree on a dedicated branch so the default branch is never touched.
+    # Set up the working directory. Tasks with `worktree: true` run in an isolated
+    # git worktree on a dedicated branch so the default branch is never touched.
     branch: str | None = None
     default_head: str | None = None
-    if spec.task_type == "implementation":
+    if spec.worktree:
         repo = _repo_root(target)
         if repo is None:
             return _finish(task_file, run_number, run_dir, now, "error", marker="FAILED",

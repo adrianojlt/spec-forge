@@ -1,8 +1,8 @@
 """Command-line entrypoint for the sf-scheduler launcher.
 
-    sf-scheduler scheduled --root ~/ai-specs
-    sf-scheduler remote    --root ~/ai-specs --app my-app
-    sf-scheduler arm       --root ~/ai-specs
+    sf-scheduler scheduled --root ~/src/mine/ai-mine-specs
+    sf-scheduler remote    --root ~/src/mine/ai-mine-specs --app my-app
+    sf-scheduler arm       --root ~/src/mine/ai-mine-specs
     sf-scheduler run-task  path/to/task.md
 
 cron/launchd invokes the `scheduled` subcommand; Claude Code remote control
@@ -27,16 +27,16 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="mode", required=True)
 
     sched = sub.add_parser("scheduled", help="run due tasks in every app's scheduled-tasks/")
-    sched.add_argument("--root", required=True, help="apps root, e.g. ~/ai-specs")
+    sched.add_argument("--root", required=True, help="apps root, e.g. ~/src/mine/ai-mine-specs")
     sched.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS)
 
     remote = sub.add_parser("remote", help="run tasks in one app's remote-tasks/")
-    remote.add_argument("--root", required=True, help="apps root, e.g. ~/ai-specs")
+    remote.add_argument("--root", required=True, help="apps root, e.g. ~/src/mine/ai-mine-specs")
     remote.add_argument("--app", required=True, help="app folder name under the root")
     remote.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS)
 
     arm = sub.add_parser("arm", help="register an OS job for every task with a future run-at")
-    arm.add_argument("--root", required=True, help="apps root, e.g. ~/ai-specs")
+    arm.add_argument("--root", required=True, help="apps root, e.g. ~/src/mine/ai-mine-specs")
 
     one = sub.add_parser("run-task", help="run one task file now, if it is eligible")
     one.add_argument("task_file", help="path to the task .md file")

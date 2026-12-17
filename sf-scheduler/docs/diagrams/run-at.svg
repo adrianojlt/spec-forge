@@ -19,7 +19,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 
 <rect x="20" y="40" width="260" height="64" rx="8" class="file" stroke-width="1.5"/>
 <text x="150.0" y="69" text-anchor="middle" class="m">scheduled-tasks/&lt;task&gt;.md</text>
-<text x="150.0" y="87" text-anchor="middle" class="s">task-type: prompt + run-at</text>
+<text x="150.0" y="87" text-anchor="middle" class="s">frontmatter with run-at + prompt body</text>
 <path d="M280,72 L348,72" class="e" marker-end="url(#a)"/>
 <text x="314" y="64" text-anchor="middle" class="l">reads</text>
 <rect x="350" y="40" width="210" height="64" rx="8" class="you" stroke-width="1.5"/>
@@ -38,7 +38,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <path d="M628,222 L562,222" class="e" marker-end="url(#a)"/>
 <text x="595" y="214" text-anchor="middle" class="l">if eligible</text>
 <rect x="350" y="190" width="210" height="64" rx="8" class="skill" stroke-width="1.5"/>
-<text x="455.0" y="219" text-anchor="middle" class="m">claude -p</text>
+<text x="455.0" y="219" text-anchor="middle" class="m">claude / agy / opencode</text>
 <text x="455.0" y="237" text-anchor="middle" class="s">body sent as is, time cap</text>
 <path d="M348,222 L282,222" class="e" marker-end="url(#a)"/>
 <text x="315" y="214" text-anchor="middle" class="l">writes</text>

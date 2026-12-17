@@ -1,51 +1,43 @@
 # Remote trigger (on demand)
 
 The remote trigger runs the launcher against one app's `remote-tasks/` folder on
-demand, so you can kick off a task while away from the keyboard. v1 uses Claude
-Code remote control as the native trigger; the launcher command is the same one
-cron would run, just in `remote` mode.
+demand, so you can kick off tasks while away from the keyboard.
 
 The command:
 
+```sh
+sf-scheduler remote --root ~/src/mine/ai-mine-specs --app <app-name>
 ```
-<path-to>/sf-scheduler remote --root ~/ai-specs --app <app-name>
-```
 
-It scans `~/ai-specs/<app-name>/remote-tasks/`, runs every eligible task, and
-writes results in-folder, exactly like the scheduled path.
+It scans `<root>/<app-name>/remote-tasks/`, runs every eligible task, and writes
+results in-folder under `<task>.results/run-NNN/`.
 
-## Triggering from Claude Code remote control (phone)
+## Triggering from a phone (Claude Code / Antigravity remote control)
 
-1. Drop a task file into the app's `remote-tasks/` folder (e.g. via a git pull on
-   the Mac, or any synced path). It follows the same schema as scheduled tasks.
-2. From the Claude Code mobile/remote-control session connected to your Mac, ask
-   it to run:
+1. Drop a task `.md` file into `<root>/<app-name>/remote-tasks/` (same schema
+   as scheduled tasks).
+2. From a remote-control session connected to your machine, run:
 
-   ```
-   Run: <path-to>/sf-scheduler remote --root ~/ai-specs --app <app-name>
+   ```sh
+   sf-scheduler remote --root ~/src/mine/ai-mine-specs --app <app-name>
    ```
 
-   (or invoke it through whatever shell access the remote session gives you).
-
-   **Tip:** to avoid typing the full command from a phone, add a `## Remote Sessions`
-   entry to `~/.claude/CLAUDE.md` (or `~/.gemini/config/AGENTS.md` for Antigravity `agy --remote-control`) that documents the apps root path and
-   the launcher command. Then just say "run remote tasks for `<app>`" and the agent
-   resolves the command from its instructions. See the README for the template.
-3. The launcher processes the folder and writes results under
-   `<task>.results/run-NNN/` in `remote-tasks/`.
+   **Tip:** add a `## Remote Sessions` section to `~/.claude/CLAUDE.md` /
+   `~/.gemini/config/AGENTS.md` (already included by `install-rules`). Then you
+   can just say "run remote tasks for `<app>`".
+3. Check `<task>.results/run-NNN/agent.log` (and `branch.txt` if `worktree: true`).
 
 ## Verifying
 
-1. Put a small `analysis` task in `~/ai-specs/<app>/remote-tasks/` with
-   `max-tokens` low and a path to a real code dir.
-2. Trigger the `remote` command (locally first, then from remote control).
-3. Confirm `report.md` appears under the task's `results/run-001/` and
-   `<task>.state.json` shows `run_count: 1`, `status: done`.
+1. Put a small read-only task in `~/src/mine/ai-mine-specs/<app>/remote-tasks/`
+   pointing `path` at a real directory.
+2. Run `sf-scheduler remote --root ~/src/mine/ai-mine-specs --app <app>` locally,
+   then from remote control.
+3. Confirm `<task>.results/run-001/agent.log` exists and `<task>.state.json`
+   shows `run_count: 1`, `status: done`.
 
 ## Notes
 
-- `remote` mode ignores `hours` only insofar as you choose when to trigger it; a
-  task's `active` and `max-runs` are still honoured.
-- A later, optional enhancement is auto-pickup: have the scheduled launcher also
-  scan `remote-tasks/` on a short cadence so a dropped file runs without an
-  explicit trigger. Deferred for v1.
+- `active`, `hours`, `run-at`, and `max-runs` are still honoured in `remote` mode
+  (omit `hours` and `run-at` for tasks meant to run whenever triggered).
+- `scheduled` and `arm` ignore `remote-tasks/` completely.

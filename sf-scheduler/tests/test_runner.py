@@ -20,21 +20,20 @@ from sf_scheduler.taskfile import TaskSpec
 NOW = datetime(2026, 6, 8, 3, 0)
 
 
-def make_spec(tmp_path: Path, *, task_type="analysis", provider="claude", path=None) -> TaskSpec:
+def make_spec(tmp_path: Path, *, worktree=False, provider="claude", path=None) -> TaskSpec:
     source = tmp_path / "task.md"
-    source.write_text("---\ntitle: t\ntask-type: analysis\npath: x\nmax-tokens: 1000\n---\n\nbody\n")
+    source.write_text("---\ntitle: t\npath: x\n---\n\nbody\n")
     target = path if path is not None else str(tmp_path)
     return TaskSpec(
         title="t",
-        task_type=task_type,
         path=target,
         instructions="body",
         active=True,
         hours=None,
         max_runs=3,
-        max_tokens=1000,
         provider=provider,
         source=source,
+        worktree=worktree,
     )
 
 
@@ -128,11 +127,9 @@ def test_default_command_provider_mapping(tmp_path):
     claude = make_spec(tmp_path, provider="claude")
     opencode = make_spec(tmp_path, provider="opencode")
     agy = make_spec(tmp_path, provider="agy")
-    assert default_command(claude, claude.source, rdir)[0] == "claude"
-    assert default_command(opencode, opencode.source, rdir)[:2] == ["opencode", "run"]
-    agy_cmd = default_command(agy, agy.source, rdir)
-    assert agy_cmd[:2] == ["agy", "-p"]
-    assert agy_cmd[-2:] == ["--add-dir", str(agy.source.parent)]
+    assert default_command(claude, claude.source, rdir) == ["claude", "-p", "body"]
+    assert default_command(opencode, opencode.source, rdir) == ["opencode", "run", "body"]
+    assert default_command(agy, agy.source, rdir) == ["agy", "-p", "body"]
 
 
 def test_default_command_passes_spend_cap_to_claude(tmp_path):

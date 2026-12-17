@@ -30,12 +30,12 @@ def init_repo(path: Path) -> str:
     return _git(path, "rev-parse", "HEAD")
 
 
-def impl_spec(repo: Path, source: Path) -> TaskSpec:
-    source.write_text("---\ntitle: t\ntask-type: implementation\npath: x\nmax-tokens: 1000\n---\n\nbody\n")
+def worktree_spec(repo: Path, source: Path) -> TaskSpec:
+    source.write_text("---\ntitle: t\npath: x\nworktree: true\n---\n\nbody\n")
     return TaskSpec(
-        title="t", task_type="implementation", path=str(repo), instructions="body",
-        active=True, hours=None, max_runs=2, max_tokens=1000, provider="claude",
-        source=source,
+        title="t", path=str(repo), instructions="body",
+        active=True, hours=None, max_runs=2, provider="claude",
+        source=source, worktree=True,
     )
 
 
@@ -48,10 +48,10 @@ _AGENT = (
 )
 
 
-def test_implementation_isolated_on_branch_main_untouched(tmp_path):
+def test_worktree_isolated_on_branch_main_untouched(tmp_path):
     repo = tmp_path / "repo"
     head_before = init_repo(repo)
-    spec = impl_spec(repo, tmp_path / "task.md")
+    spec = worktree_spec(repo, tmp_path / "task.md")
 
     def builder(s, task_file, run_dir):
         return [sys.executable, "-c", _AGENT]
@@ -70,10 +70,10 @@ def test_implementation_isolated_on_branch_main_untouched(tmp_path):
     assert load_state(spec.source).status == "done"
 
 
-def test_implementation_non_git_path_fails(tmp_path):
+def test_worktree_non_git_path_fails(tmp_path):
     plain = tmp_path / "plaindir"
     plain.mkdir()
-    spec = impl_spec(plain, tmp_path / "task.md")
+    spec = worktree_spec(plain, tmp_path / "task.md")
 
     def boom(*_):
         raise AssertionError("agent must not launch for a non-git path")

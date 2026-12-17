@@ -16,12 +16,10 @@ OK_BUILDER = lambda s, tf, rd: [sys.executable, "-c", f"open(r'{rd}/report.md','
 
 def write_task(folder: Path, name: str, *, active=True, hours=None, max_runs=1) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
-    fm = [f"title: {name}", "task-type: analysis", "path: x", "max-tokens: 1000",
+    fm = [f"title: {name}", f"path: {folder}",
           f"active: {str(active).lower()}", f"max-runs: {max_runs}"]
     if hours:
         fm.append(f'hours: "{hours}"')
-    # point path at an existing dir so the run proceeds
-    fm[2] = f"path: {folder}"
     (folder / f"{name}.md").write_text("---\n" + "\n".join(fm) + "\n---\n\nbody\n")
     return folder / f"{name}.md"
 

@@ -12,7 +12,7 @@
         <string>scheduled</string>
         <string>--root</string>
         <!-- Your apps root (edit me). -->
-        <string>/Users/you/ai-specs</string>
+        <string>/Users/you/src/mine/ai-mine-specs</string>
     </array>
 
     <!-- Fire every 15 minutes. Each task's `hours` field still gates execution.

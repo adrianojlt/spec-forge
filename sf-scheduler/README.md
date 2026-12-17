@@ -1,92 +1,84 @@
 # sf-scheduler
 
-Run simple, well-scoped AI tasks against a codebase while you are away from the
-computer. Drop a task file in a watched folder (or schedule it), and a headless
-AI agent picks it up, does the work, and leaves the result behind for you to
-review later.
+Run well-scoped AI tasks against a codebase while you are away from the
+computer. Drop a markdown task file in an intake folder, and a headless AI agent
+(`claude`, `agy`, or `opencode`) runs its prompt and writes the output to disk
+for you to review later.
 
 ## How it works
 
-sf-scheduler is a **thin launcher plus a skill**, not a standalone app.
+sf-scheduler is a **thin deterministic launcher** (`src/sf_scheduler/`, Python):
 
-- The **launcher** (`src/sf_scheduler/`, Python) does only the parts that must be
-  deterministic: decide which task files are due (`active` / `hours` /
-  `max-runs`), keep an atomic per-task run-count state, never run a task twice
-  at once, and enforce a hard time cap that kills a runaway run.
-- The **`sf-scheduler-run` skill** (`skills/sf-scheduler-run/` in this repo) tells
-  the headless agent what to actually do per task type.
-  A `prompt` task skips the skill: its body is sent to the agent as is.
-- **cron / launchd / Task Scheduler** fires the launcher on a schedule, a
-  one-time job fires one task at its `run-at`, and **Claude Code / Antigravity remote control**
-  triggers it on demand.
+- Decides which task files are eligible (`active`, `run-at`, `hours`, `max-runs`).
+- Keeps atomic per-task run-count state and a file lock so a task never runs twice at once.
+- Sends the task file's markdown body verbatim as the prompt to the headless agent.
+- Optionally isolates edits in a dedicated git worktree/branch (`worktree: true`).
+- Enforces a hard time cap (`--timeout`, default 30 min) and optional spend cap (`max-budget-usd` on `claude`).
 
 ![sf-scheduler architecture](docs/diagrams/architecture.svg)
 
+## Install (first-time setup)
+
+Requirements: Python >= 3.11 and at least one authenticated agent CLI (`claude`, `agy`, or `opencode`).
+
+```sh
+pip install -e sf-scheduler
+sf-scheduler --help
+```
+
+This installs the `sf-scheduler` command (and `pyyaml`) in editable mode, so code updates apply immediately. If Python's `Scripts`/`bin` folder is not on `PATH`, run `python -m sf_scheduler.cli ...` instead. On macOS, enable `atd` before using `arm`.
+
 ## Folders
 
-Each app under `~/ai-specs` has two intake folders the launcher scans:
+`<root>` is your apps specs folder (e.g. `~/src/mine/ai-mine-specs`). Each app
+subfolder has two intake folders:
 
-- `remote-tasks/` - tasks picked up on demand (remote trigger).
-- `scheduled-tasks/` - tasks picked up by time (scheduled trigger).
+- `<root>/<app>/scheduled-tasks/` - tasks triggered on a schedule (`scheduled`) or at an exact time (`arm` + `run-at`).
+- `<root>/<app>/remote-tasks/` - tasks triggered on demand (`remote --app <app>`).
 
-## Task types
+## Commands
 
-- `analysis` - report on part of the code.
-- `review` - task-review report of findings to implement later.
-- `implementation` - carry out an instruction, on a dedicated git branch only (never `main`).
-- `prompt` - the body is sent as-is to the agent: a slash command, a skill call or free text. Pair with `run-at` to run it at an exact time (`sf-scheduler arm`, see [`docs/scheduling.md`](docs/scheduling.md)).
+| Command | Scans | What it does |
+|---------|-------|--------------|
+| `sf-scheduler arm --root <root>` | `<root>/*/scheduled-tasks/` | Registers one-shot OS jobs for tasks with a future `run-at`. Does **not** run tasks now. |
+| `sf-scheduler scheduled --root <root>` | `<root>/*/scheduled-tasks/` | Runs every eligible task now (used by cron / launchd). |
+| `sf-scheduler remote --root <root> --app <app>` | `<root>/<app>/remote-tasks/` | Runs every eligible task for one app now (used via remote control). |
+| `sf-scheduler run-task <file.md>` | single file | Runs one task now if eligible (invoked by armed OS jobs). |
 
-## Run a task at an exact time
+## Run a task at an exact time (`run-at`)
 
 ![run-at flow](docs/diagrams/run-at.svg)
 
 1. Create a task file in `<root>/<app>/scheduled-tasks/` with `run-at: "YYYY-MM-DD HH:MM"`.
-2. Register it with the OS, once per task:
+2. Register it with the OS (once per task, or again if you edit `run-at`):
 
+   ```sh
+   sf-scheduler arm --root ~/src/mine/ai-mine-specs
    ```
-   sf-scheduler arm --root <root>
-   ```
 
-   (or `python -m sf_scheduler.cli arm --root <root>` if the command is not on PATH).
-
-Step 2 is required: without it nothing is scheduled. Nothing else needs to be
-activated. Details, how to check the job and requirements:
+Step 2 is required: without `arm`, nothing is scheduled. Details and requirements:
 [`docs/scheduling.md`](docs/scheduling.md).
 
-On Windows, list the armed jobs. `NextRunTime` is the task's `run-at`:
+On Windows, list armed jobs (`NextRunTime` is the task's `run-at`):
 
 ```powershell
 Get-ScheduledTask -TaskName 'sf-scheduler-*' | Get-ScheduledTaskInfo | Format-List TaskName,NextRunTime
 ```
 
-The job is deleted after the run is attempted. To remove one by hand (for example
-a job left from before that, or a task you no longer want to run), use the
-`TaskName` from the list:
+The job is deleted automatically after a run is attempted. To remove one manually:
 
 ```powershell
 Unregister-ScheduledTask -TaskName 'sf-scheduler-<task>-<hash>' -Confirm:$false
 ```
 
-On Linux and macOS the job is an `at` job. List the pending jobs with `atq` (it
-shows the job id and the run time, not the task name) and remove one by id. A job
-that already ran is gone, so there is nothing to clean up:
-
-```sh
-atq
-atrm <job-id>
-```
-
-On macOS `atd` is disabled by default, so enable it before using `arm`.
-
-## Where to start
-
-- Task-file format and folder/state/marker layout: [`docs/task-file-schema.md`](docs/task-file-schema.md).
-- Example tasks: [`examples/`](examples/).
+On Linux and macOS, `arm` queues an `at` job (`atq` to list, `atrm <job-id>` to
+remove; `at` jobs remove themselves after running). On macOS, enable `atd` first.
 
 ## Remote session setup
 
-To trigger tasks from a phone via Claude Code or Antigravity remote control without typing long
-commands, add this to `~/.claude/CLAUDE.md` / `~/.gemini/config/AGENTS.md` (already included by `install-rules`):
+To trigger tasks from a phone via Claude Code or Antigravity remote control
+without typing long commands, add this to `~/.claude/CLAUDE.md` /
+`~/.gemini/config/AGENTS.md` (already included by `install-rules`):
 
 ```markdown
 ## Remote Sessions
@@ -95,23 +87,24 @@ Each app subfolder may have a `remote-tasks/` directory with `.md` task files.
 To run tasks for an app: `sf-scheduler remote --root ~/src/mine/ai-mine-specs --app <app-name>`
 ```
 
-Then from the remote session just say: "run remote tasks for `<app>`" and Claude
-runs the command. No manual typing of the full path required.
+Then from a remote session just say: "run remote tasks for `<app>`". Details:
+[`docs/remote-trigger.md`](docs/remote-trigger.md).
 
-## Planned enhancements
+## Docs & examples
 
-- **Per-task model selection** - add a `model` frontmatter field (e.g. `model: <model-id>`) and pass `--model` to the headless agent command. Today every run uses the provider's default model.
+- Task-file schema, state files and markers: [`docs/task-file-schema.md`](docs/task-file-schema.md).
+- Scheduled triggers (cron / launchd / `run-at`): [`docs/scheduling.md`](docs/scheduling.md).
+- Remote triggers: [`docs/remote-trigger.md`](docs/remote-trigger.md).
+- Example tasks: [`examples/`](examples/).
 
 ## Safety
 
-- A hard time cap (`--timeout`, default 30 minutes) kills a runaway run and
-  every process it started.
-- `max-budget-usd` is a hard spend cap for `claude` tasks, enforced by the
-  `claude` CLI. `max-tokens` is only a budget the agent is told about: nothing
-  measures it.
-- A task never runs twice at once. Each run holds a lock, so overlapping
-  launcher fires are safe, and a run whose launcher died is closed as `FAILED`
-  on the next scan.
-- `implementation` tasks never touch `main`; work lands on a dedicated branch.
-- Every run leaves a result, a `STOPPED` marker, or a `FAILED` marker on disk
-  (there are no notifications in v1).
+- Hard time cap (`--timeout`, default 30 minutes) kills a runaway run and its child processes.
+- `max-budget-usd` sets a hard spend cap for `claude` tasks (`--max-budget-usd`).
+- File lock prevents double runs; a run whose launcher died is closed as `FAILED` on the next scan.
+- `worktree: true` runs the agent in an isolated git worktree on branch `sf-sched/<task>-<run>` and verifies the default branch `HEAD` did not move.
+- Every run leaves `agent.log` (plus `STOPPED` or `FAILED` if it did not finish cleanly) under `<task>.results/run-NNN/`.
+
+## Planned enhancements
+
+- **Per-task model selection** - add a `model` frontmatter field and pass `--model` to the headless agent command.

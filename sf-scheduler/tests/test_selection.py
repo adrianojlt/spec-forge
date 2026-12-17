@@ -12,9 +12,7 @@ NOW = datetime(2026, 6, 8, 3, 0)
 def _fm(**over) -> str:
     base = {
         "title": "t",
-        "task-type": "analysis",
         "path": "~/c",
-        "max-tokens": 5000,
     }
     base.update(over)
     lines = []

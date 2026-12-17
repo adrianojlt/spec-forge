@@ -14,7 +14,7 @@ from sf_scheduler.state import TaskState, load_state, save_state
 from sf_scheduler.taskfile import TaskFileError, parse_task_file
 
 NOW = datetime(2026, 11, 14, 12, 0)
-BASE = "title: t\ntask-type: prompt\npath: {path}\n"
+BASE = "title: t\npath: {path}\n"
 
 
 def write(folder: Path, name: str, extra: str = "", body: str = "/refine i=x", fm_path=None) -> Path:
@@ -23,19 +23,6 @@ def write(folder: Path, name: str, extra: str = "", body: str = "/refine i=x", f
     f = folder / f"{name}.md"
     f.write_text(f"---\n{fm}---\n\n{body}\n", encoding="utf-8")
     return f
-
-
-def test_prompt_needs_no_max_tokens(tmp_path):
-    spec = parse_task_file(write(tmp_path, "t"))
-    assert spec.task_type == "prompt"
-    assert spec.max_tokens is None
-
-
-def test_other_types_still_require_max_tokens(tmp_path):
-    f = tmp_path / "t.md"
-    f.write_text("---\ntitle: t\ntask-type: analysis\npath: x\n---\n\nbody\n", encoding="utf-8")
-    with pytest.raises(TaskFileError, match="max-tokens"):
-        parse_task_file(f)
 
 
 @pytest.mark.parametrize("value", ['"2026-11-14 18:05"', "2026-11-14 18:05"])

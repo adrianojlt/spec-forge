@@ -13,7 +13,6 @@ from pathlib import Path
 
 import yaml
 
-TASK_TYPES = {"analysis", "review", "implementation", "prompt"}
 RUN_AT_FORMAT = "%Y-%m-%d %H:%M"
 PROVIDERS = {"claude", "opencode", "agy"}
 DEFAULT_PROVIDER = "claude"
@@ -29,15 +28,14 @@ class TaskFileError(Exception):
 @dataclass(frozen=True)
 class TaskSpec:
     title: str
-    task_type: str
     path: str
     instructions: str
     active: bool
     hours: str | None
     max_runs: int
-    max_tokens: int | None
     provider: str
     source: Path
+    worktree: bool = False
     max_budget_usd: float | None = None
     run_at: datetime | None = None
     permission_mode: str | None = None
@@ -77,16 +75,15 @@ def _split_frontmatter(path: Path, text: str) -> tuple[str, str]:
 
 def _validate(path: Path, data: dict, body: str) -> TaskSpec:
     title = _require_str(path, data, "title")
-    task_type = _require_str(path, data, "task-type")
-    if task_type not in TASK_TYPES:
-        raise TaskFileError(
-            f"{path}: task-type must be one of {sorted(TASK_TYPES)}, got {task_type!r}"
-        )
     target_path = _require_str(path, data, "path")
 
     active = data.get("active", True)
     if not isinstance(active, bool):
         raise TaskFileError(f"{path}: active must be a boolean")
+
+    worktree = data.get("worktree", False)
+    if not isinstance(worktree, bool):
+        raise TaskFileError(f"{path}: worktree must be a boolean, got {worktree!r}")
 
     hours = data.get("hours")
     if hours is not None:
@@ -96,12 +93,6 @@ def _validate(path: Path, data: dict, body: str) -> TaskSpec:
             )
 
     max_runs = _opt_positive_int(path, data, "max-runs", default=1)
-    # A prompt task is sent verbatim: there is no wrapper to tell a budget to.
-    if task_type == "prompt":
-        max_tokens = _opt_positive_int(path, data, "max-tokens", default=None)
-    else:
-        max_tokens = _require_positive_int(path, data, "max-tokens")
-
     run_at = _opt_run_at(path, data)
     permission_mode = _opt_permission_mode(path, data)
 
@@ -119,15 +110,14 @@ def _validate(path: Path, data: dict, body: str) -> TaskSpec:
 
     return TaskSpec(
         title=title,
-        task_type=task_type,
         path=target_path,
         instructions=body,
         active=active,
         hours=hours,
         max_runs=max_runs,
-        max_tokens=max_tokens,
         provider=provider,
         source=path,
+        worktree=worktree,
         max_budget_usd=max_budget_usd,
         run_at=run_at,
         permission_mode=permission_mode,
@@ -142,13 +132,7 @@ def _require_str(path: Path, data: dict, key: str) -> str:
     return value.strip()
 
 
-def _require_positive_int(path: Path, data: dict, key: str) -> int:
-    if key not in data:
-        raise TaskFileError(f"{path}: missing required field {key!r}")
-    return _as_positive_int(path, data[key], key)
-
-
-def _opt_positive_int(path: Path, data: dict, key: str, *, default: int | None) -> int | None:
+def _opt_positive_int(path: Path, data: dict, key: str, *, default: int) -> int:
     if key not in data:
         return default
     return _as_positive_int(path, data[key], key)

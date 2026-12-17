@@ -213,7 +213,6 @@ Every stage of `/orchestrate` is its own skill:
 | `improve-codebase-architecture` | current directory -> `architecture-report.md` (shallow modules, scattered concepts, tight coupling) |
 | `detail-level` | `d=01`-`05` (no `d`: `01`) -> shorter chat answers; `more detail` expands one answer, `d=5` is off |
 | `teach` | topic -> stateful learning workspace (lessons, learning records, references) |
-| `sf-scheduler-run` | sf-scheduler task file + results dir -> `report.md` or `summary.md` (launcher-invoked) |
 | `angular-clean-code`, `react-clean-code` | Angular / React code -> review findings + safe refactors |
 | `coding-principles`, `<lang>-coding-standards` | guidelines: generic, Java, Go, Rust, Swift, TypeScript, Python, Kotlin |
 
