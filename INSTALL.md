@@ -176,30 +176,25 @@ Skills appear in the command/skills list. If they do not appear:
 
 ## Update
 
-Re-run the install script. It overwrites existing files. Idempotent for additions and changes.
+Re-run the install script. Each skill folder is replaced as a whole, so local
+edits inside an installed skill are lost.
 
-### Removing stale skills (manual)
+### Removing old skills
 
-The installers only copy; they never prune. A skill that was deleted or renamed
-in this repo keeps living in your install directory and keeps showing up in
-Claude Code alongside the new name. Remove those directories yourself.
+Removal is automatic. The installers save the names they installed in a
+`.spec-forge-skills` file in each destination. On the next run, a listed skill
+that was deleted or renamed in this repo is deleted from the destination and
+printed as `[removed] <name>`. Folders that are not in that list are never
+removed.
 
-Skills removed or renamed so far:
-
-- `code-review` renamed to `task-review`
-- `grill-me` replaced by `grilling`
-- `to-prd`, `to-issues`, `draft-discussion`, `discussion-analysis`,
-  `analysis-plan` removed (folded into `orchestrate` and `plan-tasks`)
-- `bootstrap-spec-project` removed
-- `sf-scheduler-run` removed (tasks now send their markdown body directly as a prompt)
-
-If you installed before any of these changes, clean up with:
+Installs made before that file existed need one manual cleanup, because the
+installers cannot know which old skills came from this repo:
 
 ```bash
 cd ~/.claude/skills && rm -rf code-review grill-me to-prd to-issues draft-discussion discussion-analysis analysis-plan bootstrap-spec-project sf-scheduler-run
 ```
 
-For a project install, use `<project>/.claude/skills/` instead of `~/.claude/skills/`. For Antigravity, also clean `~/.gemini/config/skills/`.
+Project installs are copied by hand, so they always need manual cleanup: use `<project>/.claude/skills/` instead of `~/.claude/skills/`. For Antigravity, also clean `~/.gemini/config/skills/`.
 
 PowerShell:
 
