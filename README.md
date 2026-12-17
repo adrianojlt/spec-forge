@@ -16,6 +16,8 @@ ideas/         loose ideas for new projects, input of /incubate
   assets/      files the agents use: images, code, configs
   backlog/     the backlog, input of /refine
     <project>-backlog.md
+    proposals.md    written by /scout, decided by you
+    proposals-archive.md   full text of decided proposals
     items/     one file per refined item, written by /refine
   overview/    context files for the agents, html overviews for humans
     principles.md   written by /project-principles, read as binding rules
@@ -33,7 +35,7 @@ ideas/         loose ideas for new projects, input of /incubate
 ![spec-forge workflow](docs/diagrams/workflow.svg)
 
 1. [`/incubate`](#1-incubate-a-new-project) (new projects only) refines a loose idea into a project brief and one seeded backlog per part.
-2. [`/refine`](#2-refine-the-backlog) explores backlog items while you are away and asks its questions in a file.
+2. [`/refine`](#2-refine-the-backlog) explores backlog items while you are away and asks its questions in a file. [`/scout`](#feed-the-backlog-scout) (optional) proposes new items for you to accept or reject.
 3. [`/grilling`](#3-stress-test-an-idea) (optional) stress-tests an idea that is not in the backlog.
 4. [`/orchestrate`](#4-build-a-feature) turns a ready item or idea into a spec, task files and one commit per task.
 5. [`/graduate`](#5-after-the-feature) retires the feature folder once it ships.
@@ -109,6 +111,29 @@ next                                                          # same session: ne
 ```
 
 Read-only on the codebase, except `mode`. It writes only item files and, in the backlog, status emojis and `Item:` lines.
+
+### Feed the backlog: /scout
+
+`/refine` explores ideas you already had; `/scout` brings them. It looks at an existing project through one lens and writes proposals with evidence to `backlog/proposals.md`, next to the backlog:
+
+| Lens | Question | Evidence |
+|------|----------|----------|
+| `readiness` | Can agents work here unattended without doing damage? Tests, CI gate, deploy trigger, where the app writes, migrations, default credentials, agent-visible UI, fresh checkout. | commands run, config with `file:line` |
+| `product` | What would make the app better for its users? | the app walked as a user, the data model, prior art on the web |
+| `bugs` | What is already wrong today? | failure path traced through the code, reproduced when possible |
+
+![scout flow](docs/diagrams/scout.svg)
+
+Under each 💡 proposal write `Decision: yes` or `Decision: no <reason>`. The next run, with any lens or none, promotes `yes` into the backlog as 📋 (ready for `/refine`) and keeps `no` with its reason, so it is not proposed again. Decided proposals shrink to one line under `## Decided`; their full text moves to `proposals-archive.md`, so the file every run reads stays small. `## Notes` at the top of `proposals.md` steers every run (who the users are, what never to propose). Not sure about a proposal? `id=<proposal ID>` opens a live discussion of it: scout rechecks the evidence, answers your questions, edits the proposal when you ask, and records your `yes` or `no` from the chat. At most 5 proposals wait for a decision at a time. Run `readiness` first on a new project: the other lenses create work for agents.
+
+```
+/scout i=gymlog/backlog/gymlog-backlog.md lens=readiness c=~/src/mine/gymlog
+/scout i=gymlog/backlog/gymlog-backlog.md lens=bugs          # from inside the code repo
+/scout i=gymlog/backlog/gymlog-backlog.md                    # no lens: only fold your decisions
+/scout i=gymlog/backlog/gymlog-backlog.md id=GYMLOG-P3        # discuss one proposal live, decide in chat
+```
+
+Read-only on the codebase: it runs the project's own test and build commands, never starts the app against shared data, and never copies a secret.
 
 ## 3. Stress-test an idea
 
@@ -199,6 +224,7 @@ Every stage of `/orchestrate` is its own skill:
 |-------|-----------------|
 | `incubate` | ideas backlog (+ idea IDs) -> `ideas/items/<ID>-<slug>.md`; on yes, `<project>/` brief + one backlog per part |
 | `refine` | backlog file (+ item IDs) -> `backlog/items/<ID>-<slug>.md`, backlog statuses |
+| `scout` | backlog file (+ lens or proposal ID) -> `backlog/proposals.md`; on yes, new 📋 backlog items |
 | `grilling` | idea, plan or decision -> confirmed understanding (file only with `o=`) |
 | `orchestrate` | idea, draft, item or summary -> spec, tasks, committed code |
 | `plan-tasks` | approved spec -> `tasks/todo/<p>-task-NN.md` |
@@ -222,9 +248,9 @@ Every stage of `/orchestrate` is its own skill:
 
 | Arg | Stands for | Used by |
 |-----|-----------|---------|
-| `i` | input file (incubate: an idea text file to import) | incubate, refine, grilling, orchestrate, plan-tasks, task-execute, tdd, task-review, task-verify, execute-tasks, conversation |
+| `i` | input file (incubate: an idea text file to import) | incubate, refine, scout, grilling, orchestrate, plan-tasks, task-execute, tdd, task-review, task-verify, execute-tasks, conversation |
 | `o` | output file or directory | all writing skills |
-| `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, orchestrate, execute-tasks, task-execute, tdd, task-review, task-verify |
+| `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, scout, orchestrate, execute-tasks, task-execute, tdd, task-review, task-verify |
 | `p` | prefix (filenames, task IDs) or commit prefix | orchestrate, plan-tasks, graduate, execute-tasks |
 | `e` | executor (`e=tdd`) | execute-tasks |
 | `to` | last task number, inclusive | execute-tasks |
@@ -232,8 +258,9 @@ Every stage of `/orchestrate` is its own skill:
 | `h` | also write the HTML decision record (`yes`) | graduate |
 | `d` | detail level `01`-`05` | detail-level, conversation |
 | `n` | next-session purpose | handoff |
-| `id` | backlog item or idea IDs, or `all` | incubate, refine |
+| `id` | backlog item or idea IDs, or `all`; scout: one proposal ID | incubate, refine, scout |
 | `b` | ideas backlog | incubate |
 | `normalize` | rewrite the backlog into the canonical format (`yes`) | refine |
 | `auto` | take every recommended answer, no gates (`yes`) | refine, orchestrate |
 | `mode` | implement after `auto=yes`: `1` one go, `2` orchestrate | refine |
+| `lens` | what to look for: `readiness`, `product` or `bugs` | scout |

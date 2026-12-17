@@ -26,7 +26,11 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <g transform="translate(0,100)">
 <rect x="270" y="24" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
 <text x="470.0" y="49.0" text-anchor="middle" class="m">backlog/&lt;project&gt;-backlog.md</text>
-<text x="470.0" y="67.0" text-anchor="middle" class="s">your ideas and bugs, one heading per item</text>
+<text x="470.0" y="67.0" text-anchor="middle" class="s">your ideas, bugs and accepted proposals</text>
+<rect x="20" y="24" width="220" height="56" rx="8" class="skill" stroke-width="1.5"/>
+<text x="130.0" y="49.0" text-anchor="middle" class="t">/scout</text>
+<text x="130.0" y="67.0" text-anchor="middle" class="s">proposals you accept with yes</text>
+<path d="M240,52 L268,52" class="e d" marker-end="url(#a)"/>
 <rect x="270" y="124" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
 <text x="470.0" y="149.0" text-anchor="middle" class="m">backlog/items/&lt;ID&gt;-&lt;slug&gt;.md</text>
 <text x="470.0" y="167.0" text-anchor="middle" class="s">findings, verdict, questions, until ready</text>
