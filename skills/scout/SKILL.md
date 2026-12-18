@@ -57,7 +57,7 @@ With `$id`, go to Discuss. Otherwise refuse the run, saying why and changing not
 
 ### 2. Fold decisions
 For each 💡 proposal with a filled `Decision:`:
-- `yes`, with optional text after it: promote. Append `### 📋 <PREFIX>-<n> <title>` (highest existing backlog number + 1) to the `$i` section matching the proposal's `Kind:` (`Bug` -> `## Bugs`, `Minor` -> `## Minor`, `Major` -> `## Major`). Below it: the `Problem:` text, a blank line, the `Proposal:` text, any text the user wrote after `yes` as `Note: <text>`, and `Proposed by scout (<lens>): [proposals-archive.md](proposals-archive.md) <proposal ID>`. Then set the proposal to ✅ and add `Backlog: <PREFIX>-<n>` under its `Decision:` line.
+- `yes`, with optional text after it: promote. Append `### 📋 <PREFIX>-<n> <title>` (highest backlog number, `## Archived` ledger included, + 1) to the `$i` section matching the proposal's `Kind:` (`Bug` -> `## Bugs`, `Minor` -> `## Minor`, `Major` -> `## Major`). Below it: the `Problem:` text, a blank line, the `Proposal:` text, any text the user wrote after `yes` as `Note: <text>`, and `Proposed by scout (<lens>): [proposals-archive.md](proposals-archive.md) <proposal ID>`. Then set the proposal to ✅ and add `Backlog: <PREFIX>-<n>` under its `Decision:` line.
 - `no`, with or without a reason: set it to ❌.
 
 Then move each decided proposal: append its full block to `proposals-archive.md`, remove it from `## Proposals`, and add its line to `## Decided`.
@@ -66,7 +66,7 @@ Then move each decided proposal: append its full block to `proposals-archive.md`
 ### 3. Context
 Read before exploring, so nothing proposed repeats or contradicts what is known:
 - `## Notes` of `proposals.md`.
-- Every item of `$i`, any status; the 💡 proposals; and the `## Decided` ledger, with the reasons of the ❌ ones. Not the archive.
+- Every item of `$i`, any status, and its `## Archived` ledger (refine's finished items; not the backlog archive); the 💡 proposals; and the `## Decided` ledger, with the reasons of the ❌ ones. Not the archive.
 - The project folder's `overview/` (principles, briefs, context files), and `$c`'s `README`, `CLAUDE.md`, `AGENTS.md`.
 
 Without `$lens`, or when 5 proposals are 💡 after step 2, skip steps 4 to 6: the run only folded decisions.

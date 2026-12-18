@@ -16,6 +16,7 @@ ideas/         loose ideas for new projects, input of /incubate
   assets/      files the agents use: images, code, configs
   backlog/     the backlog, input of /refine
     <project>-backlog.md
+    <project>-backlog-archive.md   full text of done and dropped items, moved by /refine
     proposals.md    written by /scout, decided by you
     proposals-archive.md   full text of decided proposals
     items/     one file per refined item, written by /refine
@@ -91,7 +92,12 @@ Typing a space and pressing search closes the app.
 Item: [items/MODB-3-vidsrc-alternatives.md](items/MODB-3-vidsrc-alternatives.md)
 
 Implement more than one source, so playback survives when vidsrc is down.
+
+## Archived
+- ✅ MODB-2 Adaptar layout para android box TV
 ```
+
+**Archive.** Every run moves the ✅ and ❌ items to `<project>-backlog-archive.md`, next to the backlog, verbatim. Each leaves one line under `## Archived`, so IDs are never reused and `/scout` does not propose them again. The file every run reads stays small.
 
 **Item file.** Findings (with `file:line`), tier, route, verdict, and up to 5 questions per round, each with options and one recommended. Answer with `Answer: rec` (the recommendation), a letter, or free text, or write context in `## Notes`. Answered questions move to `## Decisions`. When nothing is open, refine writes `## Understanding`; the item turns 🟢 only after `Answer: yes`. Best-practice answers ("scalable", "the standard way") are re-asked, and after 3 rounds without rising confidence refine asks you to step back.
 
@@ -110,7 +116,7 @@ next                                                          # same session: ne
 /refine i=MoDb/backlog/modb-backlog.md id=MODB-6 auto=yes mode=1 c=~/src/mine/modb
 ```
 
-Read-only on the codebase, except `mode`. It writes only item files and, in the backlog, status emojis and `Item:` lines.
+Read-only on the codebase, except `mode`. It writes only item files, the backlog archive and, in the backlog, status emojis, `Item:` lines and the `## Archived` ledger.
 
 ### Feed the backlog: /scout
 
@@ -223,7 +229,7 @@ Every stage of `/orchestrate` is its own skill:
 | Skill | Input -> output |
 |-------|-----------------|
 | `incubate` | ideas backlog (+ idea IDs) -> `ideas/items/<ID>-<slug>.md`; on yes, `<project>/` brief + one backlog per part |
-| `refine` | backlog file (+ item IDs) -> `backlog/items/<ID>-<slug>.md`, backlog statuses |
+| `refine` | backlog file (+ item IDs) -> `backlog/items/<ID>-<slug>.md`, backlog statuses, done items to `<project>-backlog-archive.md` |
 | `scout` | backlog file (+ lens or proposal ID) -> `backlog/proposals.md`; on yes, new 📋 backlog items |
 | `grilling` | idea, plan or decision -> confirmed understanding (file only with `o=`) |
 | `orchestrate` | idea, draft, item or summary -> spec, tasks, committed code |

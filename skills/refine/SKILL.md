@@ -43,23 +43,25 @@ Legend: 📋 todo | ❓ waiting answers | 🟢 ready | 🚧 in progress | ✅ do
 Typing a space and pressing search closes the app.
 
 ## Minor
-### ✅ MODB-2 Adaptar layout para android box TV
 
 ## Major
 ### ❓ MODB-3 Search for vidsrc alternatives
 Item: [items/MODB-3-vidsrc-alternatives.md](items/MODB-3-vidsrc-alternatives.md)
 
 Implement more than one source, so playback survives when vidsrc is down.
+
+## Archived
+- ✅ MODB-2 Adaptar layout para android box TV
 ```
-- Sections: `Bugs` (something wrong to fix), `Minor` (simple idea), `Major` (complex idea).
+- Sections: `Bugs` (something wrong to fix), `Minor` (simple idea), `Major` (complex idea), and last `Archived`, the ledger of finished items, written by refine (see Archive).
 - One heading per item: `### <status> <PREFIX>-<n> <title>`. The description below it is optional and as long as the user wants.
-- IDs are sequential per project and never reused. A new item takes the highest existing number + 1.
+- IDs are sequential per project and never reused. A new item takes the highest number in the backlog, `## Archived` included, + 1.
 - One author per section. The backlog holds only the user's text (title and description). The item file `items/<ID>-<slug>.md` holds refine's output, plus the user's `Answer:` lines and `## Notes`; its link is the `Item:` line right under the heading.
 - The status emoji is the only status of the item. Task files track task status; neither mirrors the other.
 
 ## Rules
 - Read-only on the codebase: read, search, read-only shell commands. No edits, no builds that write, no tests that write. The only exception is Implement, with `$mode`.
-- Writes only: item files in `items/`, and in `$i` the status emoji and `Item:` line of the processed items. Never change an item's title or description.
+- Writes only: item files in `items/`; in `$i` the status emoji and `Item:` line of the processed items, and the moves of step 3 (Archive); and the archive file. Never change an item's title or description; the archive and the ledger keep them verbatim.
 - The run is unattended. Never stop to ask in chat; every question goes to the item file. The only exception is normalize, which needs one confirmation.
 - Facts come from the codebase; decisions are the user's. Never ask what `$c` can answer, never answer your own question.
 - Status transitions owned by refine: 📋 -> ❓, ❓ -> ❓, ❓ -> 🟢 only when the user answered yes to the confirm question (or `yes (auto)` in auto mode), ❓ -> ❌ only when the user answered yes to a drop question, and 🟢 -> 🚧 only after Implement ran. ✅ belongs to the user.
@@ -92,8 +94,15 @@ For each item:
 ### 3. Update the backlog
 For each processed item set the status emoji in its heading (🟢 Understanding confirmed, ❓ open questions or waiting confirmation, ❌ drop confirmed) and add the `Item:` line right under the heading if missing.
 
+**Archive.** Then move every item of `$i` whose heading is ✅ or ❌, processed or not, so the file every run reads holds only open work. Runs on every refine run, also when no item was processed or `$id` names other items. For each, in file order:
+1. Append its block (the heading and every line up to the next heading), verbatim, to the archive file: `<backlog file name>-archive.md` in `$i`'s folder (`modb-backlog.md` -> `modb-backlog-archive.md`), newest at the end. Create it on the first move, titled `# <Project> Backlog archive`. Its `Item:` links stay valid: same folder.
+2. Remove the block from its section in `$i`.
+3. Append `- <status> <ID> <title>` to `## Archived`, created as the last section of `$i` on the first move.
+
+The archive is never read by refine; item files of archived items stay in `items/`.
+
 ### 4. Report
-One line per processed item: ID, new status, tier, route, number of open questions (`confirm` when the only one is the confirm question, `floor` when a step-back question was added). Then the skipped items and why (waiting answers, not eligible, not found). Next step for 🟢 items, by route:
+One line per processed item: ID, new status, tier, route, number of open questions (`confirm` when the only one is the confirm question, `floor` when a step-back question was added). Then the skipped items and why (waiting answers, not eligible, not found), and the IDs archived by this run. Next step for 🟢 items, by route:
 - one go: a prompt ready to paste in a session at `$c`: `implement <item file> (Findings, Decisions, Understanding)`.
 - /orchestrate: `/orchestrate i=<item file> o=features/<slug>/ p=<prefix>`.
 
@@ -140,7 +149,7 @@ Rewrite `$i` into the canonical format without losing text.
 **Empty file.** If `$i` is empty or whitespace only, write the base structure and stop: title `# <Project> Backlog` with the project folder name, `Prefix:` (step 1), `Legend:`, and the empty `## Bugs`, `## Minor`, `## Major` sections, in the order of the canonical format. No confirmation: there is no text to lose. Report the prefix used.
 
 1. **Prefix.** Use `Prefix:` if present; otherwise propose the project folder name, uppercased, letters and digits only (`MoDb` -> `MODB`).
-2. **Map.** Map headings at any level to `Bugs`, `Minor`, `Major`; a heading that fits none, or an item that sits under the wrong one, is listed for the user. Turn every item into a `###` heading with an ID, in file order, done items included; keep an existing ID. Items without a status become 📋.
+2. **Map.** Map headings at any level to `Bugs`, `Minor`, `Major`; a heading that fits none, or an item that sits under the wrong one, is listed for the user. Turn every item into a `###` heading with an ID, in file order, done items included (the next refine run archives them); keep an existing ID. Items without a status become 📋. `## Archived` and its ledger lines stay as they are, last; their IDs count when numbering.
 3. **Gather the user's text.** Text that belongs to an item (continuation lines, a separate `### <item>` section, anchor-link lists) goes verbatim under its heading. An item file with a `## Idea` section (older format) gives that text back to the backlog: move it under the heading, remove the section from the item file, and add the `Item:` line.
 4. **Leftovers.** Every original line must end up in the backlog or an item file. Lines that are none of these (stray legends, notes) are listed; propose where each goes.
 5. **Confirm.** Show the new backlog, the item files changed, and the leftovers with their proposed place. Write only after an explicit yes; fold in corrections and show again.
@@ -149,4 +158,5 @@ Normalize never refines. Report the files written.
 
 ## Output
 - `items/<ID>-<slug>.md` per processed item, following `template.md`
-- `$i` with updated status emojis and `Item:` lines (normalize: rewritten)
+- `$i` with updated status emojis and `Item:` lines, ✅ and ❌ items moved to the `## Archived` ledger (normalize: rewritten)
+- `<backlog file name>-archive.md` next to `$i`, with the full blocks of the archived items
