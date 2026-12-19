@@ -70,7 +70,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <rect x="20" y="300" width="220" height="250" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
 <text x="130" y="326" text-anchor="middle" class="t">Other project folders</text>
 <text x="36" y="362" text-anchor="start" class="m">overview/</text>
-<text x="36" y="379" text-anchor="start" class="s">principles, brief, context, html</text>
+<text x="36" y="379" text-anchor="start" class="s">brief, context, html</text>
 <text x="36" y="410" text-anchor="start" class="m">assets/</text>
 <text x="36" y="427" text-anchor="start" class="s">images, code, configs</text>
 <text x="36" y="458" text-anchor="start" class="m">prompts/</text>

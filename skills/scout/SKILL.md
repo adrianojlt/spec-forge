@@ -69,7 +69,7 @@ Last, also when nothing was decided: if the blocks left in `## Proposals` are no
 Read before exploring, so nothing proposed repeats or contradicts what is known:
 - `## Notes` of `proposals.md`.
 - Every item of `$i`, any status, and its `## Archived` ledger (refine's finished items; not the backlog archive); the 💡 proposals; and the `## Decided` ledger, with the reasons of the ❌ ones. Not the archive.
-- The project folder's `overview/` (principles, briefs, context files), and `$c`'s `README`, `CLAUDE.md`, `AGENTS.md`.
+- The project folder's `overview/` (briefs, context files), and `$c`'s `README`, `CLAUDE.md`, `AGENTS.md`, `docs/principles.md`.
 
 Without `$lens`, or when 5 proposals are 💡 after step 2, skip steps 4 to 6: the run only folded decisions.
 
@@ -108,7 +108,7 @@ Check each row in `$c`. Run what can be run; read the rest. A gap becomes a prop
 |-------|----------|
 | Tests | No automated tests for a part of the app (backend, frontend, CLI), or the suite fails on a clean checkout. Report the count and the time it took. |
 | Fast checks | No lint or type check that runs in seconds. |
-| Commands documented | Build, test and run commands are not written where an agent reads them (`CLAUDE.md`, `AGENTS.md`, `README`), or the project folder has no `overview/principles.md` with a `Definition of Done` (a missing `overview/` folder is a gap too). |
+| Commands documented | Build, test and run commands are not written where an agent reads them (`CLAUDE.md`, `AGENTS.md`, `README`), or `$c` has no `docs/principles.md` with a `Definition of Done`. |
 | CI gate | CI does not run the tests before a merge or a deploy (look for skip flags such as `-DskipTests`, `--passWithNoTests`, `|| true`). |
 | Deploy trigger | A push or merge to a branch deploys to production with no gate a human passes. |
 | Data target | The default run configuration points at a database or service on another host, so an agent starting the app writes to shared data. |

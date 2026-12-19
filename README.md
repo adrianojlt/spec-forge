@@ -21,7 +21,6 @@ ideas/         loose ideas for new projects, input of /incubate
     proposals-archive.md   full text of decided proposals
     items/     one file per refined item, written by /refine
   overview/    context files for the agents, html overviews for humans
-    principles.md   written by /project-principles, read as binding rules
   features/    output of /orchestrate, one folder per feature
     <slug>/
       <p>-spec.md
@@ -177,7 +176,7 @@ Nothing is written unless you pass `o=`. A saved summary is a valid `/orchestrat
 - **Resume:** state is on disk, so a new run picks up at the first step whose output is missing.
 - **Code repo:** `c=` is the repository where the code is written and committed; it defaults to the current directory. The spec and task files may live there or in a separate specs repo. The run never commits in the specs repo: that stays yours.
 
-`overview/principles.md`, when present, is binding for `orchestrate` and the executors. Its `Definition of Done` (DoD) commands (full test suite, build, lint) run after every task, on top of the task's own `Validate`. Keep them fast: they run once per task.
+`docs/principles.md` in the code repo (`c=`), when present, is binding for `orchestrate` and the executors. Its `Definition of Done` (DoD) commands (full test suite, build, lint) run after every task, on top of the task's own `Validate`. Keep them fast: they run once per task.
 
 ### Execution: /execute-tasks
 
@@ -243,7 +242,7 @@ Every stage of `/orchestrate` is its own skill:
 | `pr` | branch commits (+ `tasks/feedback/`) -> PR body (model-invoked) |
 | `graduate` | shipped feature dir + prefix -> `<p>-decision.md` (+ `.html` with `h=yes`), rest to `archive/` |
 | `handoff` | session state -> resumable `sessions/<name>.md` |
-| `project-principles` | project rules -> `overview/principles.md`: binding rules + DoD commands every task must pass |
+| `project-principles` | project rules -> `docs/principles.md` in the code repo (`c=`): binding rules + DoD commands every task must pass |
 | `conversation` | read-only Q&A -> on "save" `<o>.md` + `<o>-qa.md`, "save html" adds `<o>.html` |
 | `improve-codebase-architecture` | current directory -> `architecture-report.md` (shallow modules, scattered concepts, tight coupling) |
 | `detail-level` | `d=01`-`05` (no `d`: `01`) -> shorter chat answers; `more detail` expands one answer, `d=5` is off |

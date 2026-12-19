@@ -15,10 +15,10 @@ Implement one task file end to end: write the code in its scope, verify every ac
 - `$c` - codebase root, where the code is written and commands are run (optional; defaults to the current working directory). The task file may live in another repo.
 
 ## Rules
-- Implement only `Scope notes: In`; nothing in `Not in`. If `overview/principles.md` exists, its rules are binding.
+- Implement only `Scope notes: In`; nothing in `Not in`. If `$c/docs/principles.md` exists, its rules are binding.
 - Every task ID in `Depends on:` must already be in `tasks/done/`. If one is not, stop and report without implementing.
 - Follow the task's `Patterns to mirror`. Deviate only with a reason, recorded under `Notes` in the attempt report.
-- Verify each Given/When/Then and the Done condition against the result, running tests or commands where possible, starting with the task's `Validate` commands and the `Definition of Done` commands of `overview/principles.md` when it has them. Evidence, not assertion. A failing Definition of Done command is a failed check like any criterion.
+- Verify each Given/When/Then and the Done condition against the result, running tests or commands where possible, starting with the task's `Validate` commands and the `Definition of Done` commands of `$c/docs/principles.md` when it has them. Evidence, not assertion. A failing Definition of Done command is a failed check like any criterion.
 - Never lower the bar to get to green, unless `Scope notes: In` asks for that exact change: no skipped, disabled or deleted tests, no assertions removed, no new suppression comments, no stubs or empty `catch` blocks, no edits to `Validate` or Definition of Done commands, to test, lint, type-check or coverage config, or to their thresholds. `execute-tasks` checks the diff for these moves and fails the task on any of them (see its `Floor` section).
 - `Manual checks` are the user's: do not perform them, do not let them hold back `Done`, and never put one in `failed_checks`. Copy each to the attempt report as pending.
 
