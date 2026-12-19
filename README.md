@@ -99,22 +99,23 @@ Implement more than one source, so playback survives when vidsrc is down.
 
 **Archive.** Every run moves the ✅ and ❌ items to `<project>-backlog-archive.md`, next to the backlog, verbatim. Each leaves one line under `## Archived`, so IDs are never reused and `/scout` does not propose them again. The file every run reads stays small.
 
-**Next id and order.** `Next id:` in the header is the ID to use for an item you add by hand; you can pass it to `id=` right away. Every refine run, with or without items to process, updates it and sorts each section highest ID first; `/scout` updates it when it promotes a proposal. The run also fixes what has only one possible fix: a repeated ID (the item with no item file and no `## Archived` line gets a new one, when only one of the two is like that), a missing status, `Item:` line or `## Archived`. Everything else is only reported, and items whose repeated ID could not be fixed are skipped until you fix it.
+**Next id and order.** `Next id:` in the header is the ID to use for an item you add by hand; you can pass it to `id=` right away. Every refine run updates it and sorts each section highest ID first; `/scout` updates it when it promotes a proposal. The run also fixes what has only one possible fix: a repeated ID (the item with no item file and no `## Archived` line gets a new one, when only one of the two is like that), a missing status, `Item:` line or `## Archived`. Everything else is only reported, and items whose repeated ID could not be fixed are skipped until you fix it. Without `id`, a run does only this and the archive, then lists the items ready to process; `id=all` or specific IDs process them.
 
 **Item file.** Findings (with `file:line`), tier, route, verdict, and up to 5 questions per round, each with options and one recommended. Answer with `Answer: rec` (the recommendation), a letter, or free text, or write context in `## Notes`. Answered questions move to `## Decisions`. When nothing is open, refine writes `## Understanding`; the item turns 🟢 only after `Answer: yes`. Best-practice answers ("scalable", "the standard way") are re-asked, and after 3 rounds without rising confidence refine asks you to step back.
 
-**Next round.** Answer in the item files, then type `next` in the same session: refine runs again with the same arguments. Only the exact word `next` starts a run. Without `id`, refine picks up every item you answered and skips the rest.
+**Next round.** Answer in the item files, then type `next` in the same session: refine runs again with the same arguments. Only the exact word `next` starts a run. With `id=all`, refine picks up every 📋 item and every ❓ item you answered, and skips the rest.
 
 **Route.** `/orchestrate` when the change adds a module, a dependency, contract or schema, touches security or a public API, or spans more than ~5 files. Otherwise `one go`: one session implements straight from the item file. For a 🟢 item the report gives the `implement <item file>` prompt or the `/orchestrate` command.
 
-**Auto.** `auto=yes` answers every question with its recommendation (`rec (auto)` in Decisions), loops the rounds in one run and confirms the Understanding as `yes (auto)`, so items reach 🟢 without you. It stops and leaves the item ❓ on a drop question, on the step-back question, or after 5 rounds. Add `mode=1` (one go: a fresh subagent implements from the item file, one local commit titled `<ID> <title>`) or `mode=2` (`/orchestrate ... auto=yes` into `features/<slug>/` next to the backlog folder) to implement too, whatever `Route:` says. `mode` needs `auto=yes` and one `id`; it also stops on a security or public-API touch and needs a clean tree in `c`. The item ends 🚧, also on a failure, which stays uncommitted; you review and set ✅. Never pushes.
+**Auto.** `auto=yes` answers every question with its recommendation (`rec (auto)` in Decisions), loops the rounds in one run and confirms the Understanding as `yes (auto)`, so items reach 🟢 without you. It stops and leaves the item ❓ on a drop question, on the step-back question, or after 5 rounds. Add `mode=1` (one go: a fresh subagent implements from the item file, one local commit titled `<ID> <title>`) or `mode=2` (`/orchestrate ... auto=yes` into `features/<slug>/` next to the backlog folder) to implement too, whatever `Route:` says. `auto=yes` needs `id`; `mode` needs `auto=yes` and exactly one ID; it also stops on a security or public-API touch and needs a clean tree in `c`. The item ends 🚧, also on a failure, which stays uncommitted; you review and set ✅. Never pushes.
 
 ```
 /refine i=MoDb/backlog/modb-backlog.md normalize=yes          # once: convert a backlog to the format above
-/refine i=MoDb/backlog/modb-backlog.md                        # all eligible items, up to 3 in parallel
+/refine i=MoDb/backlog/modb-backlog.md                        # tidy only: fix IDs, archive, order, next id
+/refine i=MoDb/backlog/modb-backlog.md id=all c=~/src/mine/modb   # all eligible items, up to 3 in parallel
 /refine i=MoDb/backlog/modb-backlog.md id=MODB-3 c=~/src/mine/modb
 next                                                          # same session: next round
-/refine i=MoDb/backlog/modb-backlog.md auto=yes               # all eligible items to 🟢 on the recommendations
+/refine i=MoDb/backlog/modb-backlog.md id=all auto=yes c=~/src/mine/modb   # all eligible items to 🟢 on the recommendations
 /refine i=MoDb/backlog/modb-backlog.md id=MODB-6 auto=yes mode=1 c=~/src/mine/modb
 ```
 
@@ -266,7 +267,7 @@ Every stage of `/orchestrate` is its own skill:
 | `h` | also write the HTML decision record (`yes`) | graduate |
 | `d` | detail level `01`-`05` | detail-level, conversation |
 | `n` | next-session purpose | handoff |
-| `id` | backlog item or idea IDs, or `all`; scout: one proposal ID | incubate, refine, scout |
+| `id` | backlog item or idea IDs, or `all`; refine: omit to only tidy the backlog; scout: one proposal ID | incubate, refine, scout |
 | `b` | ideas backlog | incubate |
 | `normalize` | rewrite the backlog into the canonical format (`yes`) | refine |
 | `auto` | take every recommended answer, no gates (`yes`) | refine, orchestrate |

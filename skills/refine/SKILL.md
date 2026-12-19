@@ -1,6 +1,6 @@
 ---
 name: refine
-description: "Unattended backlog refinement. Explore the codebase for each backlog item, write findings, a verdict, a route (one go or orchestrate) and open questions (each with options and one recommended) to an item file the user answers later. With auto=yes it takes every recommended answer itself, and with mode=1|2 it also implements. Also normalizes a backlog into the canonical format."
+description: "Unattended backlog refinement. Explore the codebase for each backlog item, write findings, a verdict, a route (one go or orchestrate) and open questions (each with options and one recommended) to an item file the user answers later. With auto=yes it takes every recommended answer itself, and with mode=1|2 it also implements. Without id it only tidies the backlog (IDs, order, next id, archive). Also normalizes a backlog into the canonical format."
 argument-hint: "i=<backlog.md> [id=<ID,ID|all>] [c=<codebase>] [auto=yes] [mode=1|2] [normalize=yes]"
 disable-model-invocation: true
 ---
@@ -25,7 +25,7 @@ It is `grilling` made asynchronous: same recommended answers, confidence, stop t
 
 ## Inputs
 - `$i` - the backlog file (e.g. `MoDb/backlog/modb-backlog.md`). Required.
-- `$id` - comma-separated item IDs (`MODB-3,MODB-5`) or `all`. Default `all`.
+- `$id` - comma-separated item IDs (`MODB-3,MODB-5`) or `all` (any case) for every eligible item. Omit to only tidy `$i`: Fix, Archive and Order run, no item is processed and `$c` is not read.
 - `$c` - codebase root. Optional, defaults to the current working directory.
 - `$auto` - `yes` to answer every question with its recommended option and loop the rounds in one run, up to 🟢 (see Auto mode). Omit to refine as below.
 - `$mode` - implement after auto mode reaches 🟢: `1` one go, `2` `/orchestrate`, whatever `Route:` says (see Implement). Needs `auto=yes` and exactly one `$id`.
@@ -86,7 +86,7 @@ Anything else that is off (an `Item:` link to a missing file, two item files for
 
 When `$id` names an ID that Fix just changed, process the renamed item if it is the only one of the two that is eligible, otherwise the one that kept the ID. If it is the renamed one, `$id` holds its new ID from here on, `next` included.
 
-Eligible items: 📋, and ❓ whose item file has at least one `Answer:` filled or any text in `## Notes`. With `$id`, process only the named items; a named item in another state is reported and skipped.
+Eligible items: 📋, and ❓ whose item file has at least one `Answer:` filled or any text in `## Notes`. `id=all` processes all of them. With IDs, process only the named items; a named item in another state is reported and skipped. Without `$id`, process none: skip step 2 and go to step 3 (Archive, Order).
 
 ### 2. Refine each item
 More than one item: process each in a fresh subagent when the host supports it, passing the item's heading and description, the item file path, `$c` and this skill's path. Run them in parallel, at most 3 at a time; items are independent and each subagent writes only its own item file. The subagent returns the new status; only the main run edits `$i`, after all subagents finish. Without subagent support, process the items one at a time in this context.
@@ -122,7 +122,7 @@ The archive is never read by refine; item files of archived items stay in `items
 Fix and Order write only what is off: a tidy backlog with nothing to process or archive is left untouched.
 
 ### 4. Report
-One line per processed item: ID, new status, tier, route, number of open questions (`confirm` when the only one is the confirm question, `floor` when a step-back question was added). Then the skipped items and why (waiting answers, not eligible, not found, repeated ID), and the IDs archived by this run. Then what Fix and Order changed, one line each: an ID change as `<old ID> -> <new ID> <title>`, saying which of the two items was processed when `$id` named the old one, and adding, for an item with a `Proposed by scout` line, that `proposals.md` still shows the old ID; the sections sorted; the new `Next id:`. Then the problems found and not fixed, with what the user has to do. Next step for 🟢 items, by route:
+One line per processed item: ID, new status, tier, route, number of open questions (`confirm` when the only one is the confirm question, `floor` when a step-back question was added). Then the skipped items and why (waiting answers, not eligible, not found, repeated ID), and the IDs archived by this run. Then what Fix and Order changed, one line each: an ID change as `<old ID> -> <new ID> <title>`, saying which of the two items was processed when `$id` named the old one, and adding, for an item with a `Proposed by scout` line, that `proposals.md` still shows the old ID; the sections sorted; the new `Next id:`. Then the problems found and not fixed, with what the user has to do. Without `$id`, then list the eligible items (ID and title, saying which ❓ have answers waiting to be folded) and end with the command that processes them, ready to paste: `/refine i=<i> id=all c=<codebase>`, with `$c` when it was given; with no eligible items, say so instead. Next step for 🟢 items, by route:
 - one go: a prompt ready to paste in a session at `$c`: `implement <item file> (Findings, Decisions, Understanding)`.
 - /orchestrate: `/orchestrate i=<item file> o=features/<slug>/ p=<prefix>`.
 
@@ -134,7 +134,7 @@ In the same session, a message that is exactly `next` starts the next round: run
 ## Auto mode (`auto=yes`)
 For items where the user would take the recommendations anyway. The procedure above runs with these changes; everything not named here is unchanged.
 
-**Arguments.** Check before step 1; on a failure refuse the run, say why, and change nothing. `$mode` without `auto=yes` is refused. `$mode` takes one item: `$id` must name exactly one ID (not `all`, not a list). `$mode` is `1` or `2`. `auto=yes` alone takes any `$id`, as a normal run.
+**Arguments.** Check before step 1; on a failure refuse the run, say why, and change nothing. `$mode` without `auto=yes` is refused. `$mode` takes one item: `$id` must name exactly one ID (not `all`, not a list). `$mode` is `1` or `2`. `auto=yes` without `$id` is refused: there is no item to process. `auto=yes` without `$mode` takes IDs or `all`.
 
 **Eligible.** 📋, and every ❓ item. Drop, step-back and confirm questions are never answered by `rec (auto)`: an item with one of them open and unanswered is skipped as waiting answers.
 
