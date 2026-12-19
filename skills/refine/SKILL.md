@@ -36,6 +36,7 @@ It is `grilling` made asynchronous: same recommended answers, confidence, stop t
 # <Project> Backlog
 
 Prefix: MODB
+Next id: MODB-7
 Legend: 📋 todo | ❓ waiting answers | 🟢 ready | 🚧 in progress | ✅ done | ❌ dropped
 
 ## Bugs
@@ -53,15 +54,18 @@ Implement more than one source, so playback survives when vidsrc is down.
 ## Archived
 - ✅ MODB-2 Adaptar layout para android box TV
 ```
-- Sections: `Bugs` (something wrong to fix), `Minor` (simple idea), `Major` (complex idea), and last `Archived`, the ledger of finished items, written by refine (see Archive).
+- Sections: `Bugs` (something wrong to fix), `Minor` (simple idea), `Major` (complex idea), and last `Archived`, the ledger of finished items, written by refine (see Archive). Items are in order inside their section, highest ID first; the ledger keeps the order things were archived in.
 - One heading per item: `### <status> <PREFIX>-<n> <title>`. The description below it is optional and as long as the user wants.
 - IDs are sequential per project and never reused. A new item takes the highest number in the backlog, `## Archived` included, + 1.
+- `Next id:`, right under `Prefix:`, shows that number to the user, for an item added by hand (`<PREFIX>-1` in a backlog with no items). It is stale once the user adds an item, until the next run: a run that needs an ID computes it, never reads it from this line.
+- An ID of another shape (`CLIPX-BUG-1`) is compared whole, so it does not repeat `CLIPX-1`. It is never renamed, does not count for the highest number, and goes after the numbered items of its section.
+- An item's block is its heading and every line up to the next item heading (`###` with an ID), the next of the four sections above, or the end of the file. Any other heading inside it is part of the description.
 - One author per section. The backlog holds only the user's text (title and description). The item file `items/<ID>-<slug>.md` holds refine's output, plus the user's `Answer:` lines and `## Notes`; its link is the `Item:` line right under the heading.
 - The status emoji is the only status of the item. Task files track task status; neither mirrors the other.
 
 ## Rules
 - Read-only on the codebase: read, search, read-only shell commands. No edits, no builds that write, no tests that write. The only exception is Implement, with `$mode`.
-- Writes only: item files in `items/`; in `$i` the status emoji and `Item:` line of the processed items, and the moves of step 3 (Archive); and the archive file. Never change an item's title or description; the archive and the ledger keep them verbatim.
+- Writes only: item files in `items/`; in `$i` the status emoji and `Item:` line of the processed items, the fixes of step 1 (Fix), and the moves and `Next id:` of step 3 (Archive, Order); and the archive file. Never change an item's title or description; moves, the archive and the ledger keep them verbatim.
 - The run is unattended. Never stop to ask in chat; every question goes to the item file. The only exception is normalize, which needs one confirmation.
 - Facts come from the codebase; decisions are the user's. Never ask what `$c` can answer, never answer your own question.
 - Status transitions owned by refine: 📋 -> ❓, ❓ -> ❓, ❓ -> 🟢 only when the user answered yes to the confirm question (or `yes (auto)` in auto mode), ❓ -> ❌ only when the user answered yes to a drop question, and 🟢 -> 🚧 only after Implement ran. ✅ belongs to the user.
@@ -71,6 +75,16 @@ Implement more than one source, so playback survives when vidsrc is down.
 
 ### 1. Select
 Read `$i`. If it does not follow the canonical format (no `Prefix:`, items that are not `###` headings with an ID), stop and tell the user to run `normalize=yes` first.
+
+**Fix.** Then fix in `$i` what has exactly one possible fix, on every run and for every item, whatever `$id` names. In this order:
+1. **Repeated IDs.** Two items share an ID, or an item has the ID of a ledger line with another title. An item is *recorded* when it has an item file (its `Item:` line links it, or the file's `# <ID> <title>` is its title) or a ledger line (same ID and title). When exactly one of them is not recorded, change the ID in its heading to the highest number + 1. In any other case, or when you cannot tell whose the item file is, change nothing: those items are skipped by the whole run, Archive included (only Order still moves them), and reported until the user fixes the ID.
+2. **Status.** An item heading with no status emoji gets 📋.
+3. **`Item:` line.** An item without one, with exactly one `items/<ID>-*.md`, gets the line right under its heading.
+4. **`## Archived`.** Create it, empty, as the last section if missing.
+
+Anything else that is off (an `Item:` link to a missing file, two item files for one ID, an ID with another prefix) is only reported.
+
+When `$id` names an ID that Fix just changed, process the renamed item if it is the only one of the two that is eligible, otherwise the one that kept the ID. If it is the renamed one, `$id` holds its new ID from here on, `next` included.
 
 Eligible items: 📋, and ❓ whose item file has at least one `Answer:` filled or any text in `## Notes`. With `$id`, process only the named items; a named item in another state is reported and skipped.
 
@@ -95,14 +109,20 @@ For each item:
 For each processed item set the status emoji in its heading (🟢 Understanding confirmed, ❓ open questions or waiting confirmation, ❌ drop confirmed) and add the `Item:` line right under the heading if missing.
 
 **Archive.** Then move every item of `$i` whose heading is ✅ or ❌, processed or not, so the file every run reads holds only open work. Runs on every refine run, also when no item was processed or `$id` names other items. For each, in file order:
-1. Append its block (the heading and every line up to the next heading), verbatim, to the archive file: `<backlog file name>-archive.md` in `$i`'s folder (`modb-backlog.md` -> `modb-backlog-archive.md`), newest at the end. Create it on the first move, titled `# <Project> Backlog archive`. Its `Item:` links stay valid: same folder.
+1. Append its block, verbatim, to the archive file: `<backlog file name>-archive.md` in `$i`'s folder (`modb-backlog.md` -> `modb-backlog-archive.md`), newest at the end. Create it on the first move, titled `# <Project> Backlog archive`. Its `Item:` links stay valid: same folder.
 2. Remove the block from its section in `$i`.
-3. Append `- <status> <ID> <title>` to `## Archived`, created as the last section of `$i` on the first move.
+3. Append `- <status> <ID> <title>` to `## Archived`.
 
 The archive is never read by refine; item files of archived items stay in `items/`.
 
+**Order.** Last, also on every refine run:
+1. Sort the blocks of `## Bugs`, `## Minor` and `## Major`, each section on its own, highest ID first. Text between the section heading and its first item stays there. Never sort `## Archived` or the archive file. Move blocks by line range with a shell command, never by retyping them, and check that the file has the same lines before and after, only in another order.
+2. Set `Next id:` to the highest number + 1; add the line under `Prefix:` if missing.
+
+Fix and Order write only what is off: a tidy backlog with nothing to process or archive is left untouched.
+
 ### 4. Report
-One line per processed item: ID, new status, tier, route, number of open questions (`confirm` when the only one is the confirm question, `floor` when a step-back question was added). Then the skipped items and why (waiting answers, not eligible, not found), and the IDs archived by this run. Next step for 🟢 items, by route:
+One line per processed item: ID, new status, tier, route, number of open questions (`confirm` when the only one is the confirm question, `floor` when a step-back question was added). Then the skipped items and why (waiting answers, not eligible, not found, repeated ID), and the IDs archived by this run. Then what Fix and Order changed, one line each: an ID change as `<old ID> -> <new ID> <title>`, saying which of the two items was processed when `$id` named the old one, and adding, for an item with a `Proposed by scout` line, that `proposals.md` still shows the old ID; the sections sorted; the new `Next id:`. Then the problems found and not fixed, with what the user has to do. Next step for 🟢 items, by route:
 - one go: a prompt ready to paste in a session at `$c`: `implement <item file> (Findings, Decisions, Understanding)`.
 - /orchestrate: `/orchestrate i=<item file> o=features/<slug>/ p=<prefix>`.
 
@@ -146,10 +166,10 @@ Runs after step 3, only when auto mode left the one item 🟢. Unattended: never
 ## Normalize (`normalize=yes`)
 Rewrite `$i` into the canonical format without losing text.
 
-**Empty file.** If `$i` is empty or whitespace only, write the base structure and stop: title `# <Project> Backlog` with the project folder name, `Prefix:` (step 1), `Legend:`, and the empty `## Bugs`, `## Minor`, `## Major` sections, in the order of the canonical format. No confirmation: there is no text to lose. Report the prefix used.
+**Empty file.** If `$i` is empty or whitespace only, write the base structure and stop: title `# <Project> Backlog` with the project folder name, `Prefix:` (step 1), `Next id: <PREFIX>-1`, `Legend:`, and the empty `## Bugs`, `## Minor`, `## Major`, `## Archived` sections, in the order of the canonical format. No confirmation: there is no text to lose. Report the prefix used.
 
 1. **Prefix.** Use `Prefix:` if present; otherwise propose the project folder name, uppercased, letters and digits only (`MoDb` -> `MODB`).
-2. **Map.** Map headings at any level to `Bugs`, `Minor`, `Major`; a heading that fits none, or an item that sits under the wrong one, is listed for the user. Turn every item into a `###` heading with an ID, in file order, done items included (the next refine run archives them); keep an existing ID. Items without a status become 📋. `## Archived` and its ledger lines stay as they are, last; their IDs count when numbering.
+2. **Map.** Map headings at any level to `Bugs`, `Minor`, `Major`; a heading that fits none, or an item that sits under the wrong one, is listed for the user. Turn every item into a `###` heading with an ID, in file order, done items included (the next refine run archives them); keep an existing ID. Items without a status become 📋. `## Archived` and its ledger lines stay as they are, last; their IDs count when numbering. Write `Next id:` under `Prefix:`, the highest number + 1. Repeated IDs and the order are left to the next refine run.
 3. **Gather the user's text.** Text that belongs to an item (continuation lines, a separate `### <item>` section, anchor-link lists) goes verbatim under its heading. An item file with a `## Idea` section (older format) gives that text back to the backlog: move it under the heading, remove the section from the item file, and add the `Item:` line.
 4. **Leftovers.** Every original line must end up in the backlog or an item file. Lines that are none of these (stray legends, notes) are listed; propose where each goes.
 5. **Confirm.** Show the new backlog, the item files changed, and the leftovers with their proposed place. Write only after an explicit yes; fold in corrections and show again.
@@ -158,5 +178,5 @@ Normalize never refines. Report the files written.
 
 ## Output
 - `items/<ID>-<slug>.md` per processed item, following `template.md`
-- `$i` with updated status emojis and `Item:` lines, ✅ and ❌ items moved to the `## Archived` ledger (normalize: rewritten)
+- `$i` with updated status emojis and `Item:` lines, ✅ and ❌ items moved to the `## Archived` ledger, sections in order and `Next id:` up to date (normalize: rewritten)
 - `<backlog file name>-archive.md` next to `$i`, with the full blocks of the archived items

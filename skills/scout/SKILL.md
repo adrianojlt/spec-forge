@@ -34,7 +34,7 @@ Run `readiness` first on a new project: the other lenses produce work for agents
 ## Rules
 - The run is unattended. Never stop to ask in chat; what needs the user goes into the proposals. The only exception is Discuss, which is a live session.
 - Facts come from `$c`, from running the project's own commands, and (`product` only) from the web. Every proposal cites its evidence: `file:line`, a command with its exit code, or a URL. No evidence, no proposal.
-- Writes only: `proposals.md` (new proposals, and the ledger line that replaces a decided one), `proposals-archive.md` (decided proposals, appended), and in `$i` the items promoted from a `yes`. Never edit the user's text: `## Notes` and the `Decision:` lines are theirs, and the archive and ledger keep them verbatim.
+- Writes only: `proposals.md` (new proposals, and the ledger line that replaces a decided one), `proposals-archive.md` (decided proposals, appended), and in `$i` the items promoted from a `yes` and the `Next id:` line. Never edit the user's text: `## Notes` and the `Decision:` lines are theirs, and the archive and ledger keep them verbatim.
 - `$c` stays as it was. Allowed: reading, searching, and running the project's existing test, build and lint commands, which only write build output that git ignores. Not allowed: editing or adding files in `$c`, installing dependencies or browsers, git writes. Compare `git status --porcelain` at the start and at the end; any difference goes into the report.
 - Never touch shared or production data. Start the app only when the configuration of a fresh checkout, with no environment variables and no untracked config file, is fully local (in-memory or local database, no remote service); otherwise do not start it, and for `readiness` that is a finding. Never open production URLs and never log in with real credentials.
 - Never copy a secret into a proposal or the report: cite where it is (`file:line`), not its value.
@@ -45,7 +45,7 @@ Run `readiness` first on a new project: the other lenses produce work for agents
 ## Proposals file
 `proposals.md` next to `$i`, following `template.md`, kept small because every run reads it whole:
 - `## Notes`: the user's steering (who the users are, what to focus on, what never to propose); every run reads it and never edits it.
-- `## Proposals`: only the 💡 ones, waiting decision, each a full block.
+- `## Proposals`: only the 💡 ones, waiting decision, each a full block, highest ID first.
 - `## Decided`: one line per decided proposal, the memory of what the user wants and does not want: `- ✅ <ID> <title> -> <backlog ID>` or `- ❌ <ID> <title> -> <the Decision text, verbatim>`.
 
 `proposals-archive.md`, in the same folder, holds the full block of every decided proposal, ✅ or ❌, newest at the end, under the title `# <Project> Proposals archive`. It is read only by Discuss, for a decided proposal; created on the first decision.
@@ -57,11 +57,13 @@ With `$id`, go to Discuss. Otherwise refuse the run, saying why and changing not
 
 ### 2. Fold decisions
 For each 💡 proposal with a filled `Decision:`:
-- `yes`, with optional text after it: promote. Append `### 📋 <PREFIX>-<n> <title>` (highest backlog number, `## Archived` ledger included, + 1) to the `$i` section matching the proposal's `Kind:` (`Bug` -> `## Bugs`, `Minor` -> `## Minor`, `Major` -> `## Major`). Below it: the `Problem:` text, a blank line, the `Proposal:` text, any text the user wrote after `yes` as `Note: <text>`, and `Proposed by scout (<lens>): [proposals-archive.md](proposals-archive.md) <proposal ID>`. Then set the proposal to ✅ and add `Backlog: <PREFIX>-<n>` under its `Decision:` line.
+- `yes`, with optional text after it: promote. Add `### 📋 <PREFIX>-<n> <title>` (highest backlog number, `## Archived` ledger included, + 1) to the `$i` section matching the proposal's `Kind:` (`Bug` -> `## Bugs`, `Minor` -> `## Minor`, `Major` -> `## Major`), above its first item: the new ID is the highest, and sections are highest ID first. Below it: the `Problem:` text, a blank line, the `Proposal:` text, any text the user wrote after `yes` as `Note: <text>`, and `Proposed by scout (<lens>): [proposals-archive.md](proposals-archive.md) <proposal ID>`. Set `Next id:` in `$i` to `<PREFIX>-<n+1>`, adding the line under `Prefix:` if missing. Then set the proposal to ✅ and add `Backlog: <PREFIX>-<n>` under its `Decision:` line. Any other fix in `$i` (order, repeated IDs) belongs to refine.
 - `no`, with or without a reason: set it to ❌.
 
 Then move each decided proposal: append its full block to `proposals-archive.md`, remove it from `## Proposals`, and add its line to `## Decided`.
 - Anything else ("maybe", "later", a question): leave it 💡 and list it in the report as unreadable; only `yes` and `no` decide.
+
+Last, also when nothing was decided: if the blocks left in `## Proposals` are not highest ID first, sort them, moving each whole and verbatim, `Decision:` line included. Never sort `## Decided` or the archive.
 
 ### 3. Context
 Read before exploring, so nothing proposed repeats or contradicts what is known:
@@ -78,7 +80,7 @@ Follow the lens section below. Collect candidates, each with its evidence.
 Drop a candidate that: has no evidence; repeats a backlog item, a 💡 proposal or a ledger line; falls under the reason of a ❌ line or a line in `## Notes`. Merge candidates only when the same change fixes all of them; sharing a file is not enough. Rank the rest (`readiness` and `bugs`: by the harm they prevent, data loss and production first; `product`: by value for the user over size) and keep as many as the cap allows.
 
 ### 6. Write
-Append each proposal to `## Proposals`, following `template.md`, newest at the end. `Size:` uses the tier table in `orchestrate/SKILL.md` step 0, with the signal that set it. A proposal that touches security, deployment or CI is at least standard and says so in `Size:`, so the user and `/refine` know it needs a human review. `Kind:` sets the backlog section on promotion: `Bug` when something behaves wrongly or exposes data today, otherwise `Minor` for size trivial or small and `Major` for standard. `Confidence:` is written for the `bugs` lens only; omit the line otherwise.
+Add the new proposals at the top of `## Proposals`, following `template.md`, highest ID first. Number them from the lowest ranked up, so the best one has the highest ID and is read first. `Size:` uses the tier table in `orchestrate/SKILL.md` step 0, with the signal that set it. A proposal that touches security, deployment or CI is at least standard and says so in `Size:`, so the user and `/refine` know it needs a human review. `Kind:` sets the backlog section on promotion: `Bug` when something behaves wrongly or exposes data today, otherwise `Minor` for size trivial or small and `Major` for standard. `Confidence:` is written for the `bugs` lens only; omit the line otherwise.
 
 ### 7. Report
 One line per decision folded (proposal ID, ✅ with the new backlog ID, or ❌), the unreadable decisions, and one line per new proposal (ID, kind, size, title). For `readiness`, the full check table below with each check's result, including the checks that passed. Then: the candidates the cap left out, one line each (later runs find them again once slots free up); any difference in `git status` of `$c`; any check that could not run and why. End with: `Write Decision: yes or no <reason> under each 💡 proposal in <proposals.md path>; the next scout run folds them.` When the cap stopped the exploration, say so first; without `$lens`, report the decisions folded and the proposals still waiting.
@@ -131,4 +133,4 @@ Each proposal names the user problem, not only the feature.
 
 ## Output
 - `proposals.md` next to `$i`, following `template.md`: new 💡 proposals, decided ones marked ✅ or ❌
-- `$i` with the items promoted from `yes`
+- `$i` with the items promoted from `yes` and `Next id:` up to date

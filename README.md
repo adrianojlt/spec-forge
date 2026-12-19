@@ -81,6 +81,7 @@ next                                                              # same session
 # MoDb Backlog
 
 Prefix: MODB
+Next id: MODB-7
 Legend: 📋 todo | ❓ waiting answers | 🟢 ready | 🚧 in progress | ✅ done | ❌ dropped
 
 ## Bugs
@@ -99,6 +100,8 @@ Implement more than one source, so playback survives when vidsrc is down.
 
 **Archive.** Every run moves the ✅ and ❌ items to `<project>-backlog-archive.md`, next to the backlog, verbatim. Each leaves one line under `## Archived`, so IDs are never reused and `/scout` does not propose them again. The file every run reads stays small.
 
+**Next id and order.** `Next id:` in the header is the ID to use for an item you add by hand; you can pass it to `id=` right away. Every refine run, with or without items to process, updates it and sorts each section highest ID first; `/scout` updates it when it promotes a proposal. The run also fixes what has only one possible fix: a repeated ID (the item with no item file and no `## Archived` line gets a new one, when only one of the two is like that), a missing status, `Item:` line or `## Archived`. Everything else is only reported, and items whose repeated ID could not be fixed are skipped until you fix it.
+
 **Item file.** Findings (with `file:line`), tier, route, verdict, and up to 5 questions per round, each with options and one recommended. Answer with `Answer: rec` (the recommendation), a letter, or free text, or write context in `## Notes`. Answered questions move to `## Decisions`. When nothing is open, refine writes `## Understanding`; the item turns 🟢 only after `Answer: yes`. Best-practice answers ("scalable", "the standard way") are re-asked, and after 3 rounds without rising confidence refine asks you to step back.
 
 **Next round.** Answer in the item files, then type `next` in the same session: refine runs again with the same arguments. Only the exact word `next` starts a run. Without `id`, refine picks up every item you answered and skips the rest.
@@ -116,7 +119,7 @@ next                                                          # same session: ne
 /refine i=MoDb/backlog/modb-backlog.md id=MODB-6 auto=yes mode=1 c=~/src/mine/modb
 ```
 
-Read-only on the codebase, except `mode`. It writes only item files, the backlog archive and, in the backlog, status emojis, `Item:` lines and the `## Archived` ledger.
+Read-only on the codebase, except `mode`. It writes only item files, the backlog archive and, in the backlog, status emojis, `Item:` lines, repeated IDs, the order of the items, `Next id:` and the `## Archived` ledger.
 
 ### Feed the backlog: /scout
 
