@@ -101,3 +101,8 @@ Each app subfolder may have a `remote-tasks/` directory with `.md` task files.
 To run tasks for an app: `sf-scheduler remote --root ~/src/mine/ai-mine-specs --app <app-name>`
 If `sf-scheduler` is not on PATH, install it first: `pip install -e ~/src/mine/spec-forge/sf-scheduler`
 
+## Specs Snapshot
+When asked to "commit specs", in `~/src/mine/ai-mine-specs/`, whatever the current directory:
+- Check the changed files for secrets or large binaries. If any, stop and ask.
+- `git add -A`, commit as `snapshot <YYYY-MM-DD>`, `git pull --rebase`, then `git push`. On conflict, stop and report.
+- Do not summarize the changes or propose another message.

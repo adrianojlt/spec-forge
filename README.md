@@ -30,6 +30,8 @@ ideas/         loose ideas for new projects, input of /incubate
     todo/  done/
 ```
 
+The skills never commit the specs repo. Say "commit specs" to the agent, from any directory, to commit and push everything in it as `snapshot <date>` (rule in `rules/global.md`, see [INSTALL.md](INSTALL.md#global-rules-install); the repo path is set there).
+
 ## The workflow
 
 ![spec-forge workflow](docs/diagrams/workflow.svg)
