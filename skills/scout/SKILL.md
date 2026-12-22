@@ -1,7 +1,7 @@
 ---
 name: scout
-description: "Unattended discovery for an existing project. Through one lens (readiness, product or bugs) explore the codebase, and for product the running app and the web, and write evidence-backed proposals to a proposals file next to the backlog. The user answers each with yes or no; the next run promotes yes into the backlog as todo items for /refine and keeps no, with its reason, so it is never proposed again. With id=, discusses one proposal live and records the decision."
-argument-hint: "i=<backlog.md> [lens=<readiness|product|bugs>] [id=<proposal ID>] [c=<codebase>]"
+description: "Unattended discovery for an existing project. Through one lens (readiness, product or bugs) explore the codebase, and for product the running app and the web, and write evidence-backed proposals to a proposals file next to the backlog. The user answers each with yes or no; the next run promotes yes into the backlog as todo items for /refine and keeps no, with its reason, so it is never proposed again. With id=, discusses one proposal live and records the decision. With auto=yes, the accepted proposals are also refined on the recommended answers, and with mode=1|2 implemented."
+argument-hint: "i=<backlog.md> [lens=<readiness|product|bugs>] [id=<proposal ID>] [c=<codebase>] [auto=yes] [mode=1|2] [branch=new|worktree]"
 disable-model-invocation: true
 ---
 
@@ -15,6 +15,7 @@ scout lens=<l>: proposals with evidence         -> 💡 in proposals.md
 user writes Decision: yes | no <reason>
 scout (next run, any lens or none): yes -> 📋 in the backlog, ready for /refine   -> ✅
                             no  -> kept with its reason, never proposed again -> ❌
+with auto=yes: yes -> 📋 -> /refine auto=yes -> 🟢 -> mode=1|2 -> code in a branch
 ```
 
 | Lens | Question | Evidence |
@@ -28,14 +29,17 @@ Run `readiness` first on a new project: the other lenses produce work for agents
 ## Inputs
 - `$i` - the project's backlog, in `refine`'s canonical format (`refine/SKILL.md`, Backlog format). Required. The proposals file is `proposals.md` in the same folder; the project folder is the backlog folder's parent.
 - `$lens` - `readiness`, `product` or `bugs`: one lens per run keeps each run focused. Optional: without it the run only folds the decisions (step 2) and reports, with no exploration.
-- `$id` - one proposal ID (`GYMLOG-P3`). Optional: runs Discuss (below) on that proposal instead of the procedure; `$lens` is ignored.
+- `$id` - one proposal ID (`GYMLOG-P3`). Optional: runs Discuss (below) on that proposal instead of the procedure, or Auto with `auto=yes`; `$lens` is ignored.
 - `$c` - codebase root. Optional, defaults to the current working directory.
+- `$auto` - `yes` to hand the proposals accepted in this run to `refine` in auto mode, up to 🟢 (see Auto). Omit to stop at the backlog.
+- `$mode` - implement them too: `1` one go, `2` `/orchestrate`, as in `refine`. Needs `auto=yes`.
+- `$branch` - where `$mode` implements, as in `refine`: `new` or `worktree`. Needs `$mode`. Without `$id` it is always `worktree`.
 
 ## Rules
 - The run is unattended. Never stop to ask in chat; what needs the user goes into the proposals. The only exception is Discuss, which is a live session.
 - Facts come from `$c`, from running the project's own commands, and (`product` only) from the web. Every proposal cites its evidence: `file:line`, a command with its exit code, or a URL. No evidence, no proposal.
-- Writes only: `proposals.md` (new proposals, and the ledger line that replaces a decided one), `proposals-archive.md` (decided proposals, appended), and in `$i` the items promoted from a `yes` and the `Next id:` line. Never edit the user's text: `## Notes` and the `Decision:` lines are theirs, and the archive and ledger keep them verbatim.
-- `$c` stays as it was. Allowed: reading, searching, and running the project's existing test, build and lint commands, which only write build output that git ignores. Not allowed: editing or adding files in `$c`, installing dependencies or browsers, git writes. Compare `git status --porcelain` at the start and at the end; any difference goes into the report.
+- Writes only: `proposals.md` (new proposals, and the ledger line that replaces a decided one), `proposals-archive.md` (decided proposals, appended), and in `$i` the items promoted from a `yes` and the `Next id:` line. Never edit the user's text: `## Notes` and the `Decision:` lines are theirs, and the archive and ledger keep them verbatim. The only exceptions are the decision recorded by Discuss and the `yes (auto)` of Auto.
+- `$c` stays as it was. Allowed: reading, searching, and running the project's existing test, build and lint commands, which only write build output that git ignores. Not allowed: editing or adding files in `$c`, installing dependencies or browsers, git writes. Compare `git status --porcelain` at the start and at the end; any difference goes into the report. What `refine` writes in Auto follows `refine`'s rules, not these: compare before handing over to it.
 - Never touch shared or production data. Start the app only when the configuration of a fresh checkout, with no environment variables and no untracked config file, is fully local (in-memory or local database, no remote service); otherwise do not start it, and for `readiness` that is a finding. Never open production URLs and never log in with real credentials.
 - Never copy a secret into a proposal or the report: cite where it is (`file:line`), not its value.
 - Web searches (`product`) are generic ("workout logging app features"), never project code or private details.
@@ -53,11 +57,11 @@ Run `readiness` first on a new project: the other lenses produce work for agents
 ## Procedure
 
 ### 1. Check
-With `$id`, go to Discuss. Otherwise refuse the run, saying why and changing nothing, when: `$i` is missing or has no `Prefix:` line (tell the user to run `/refine i=<backlog> normalize=yes`); `$lens` is given and is not one of the three; `$c` is not a directory. If `proposals.md` does not exist, create it from `template.md`: the project name is `$i`'s title without `Backlog`, `## Notes` and `## Proposals` are written empty.
+With `$id`, go to Discuss, or to Auto with `auto=yes`. Otherwise refuse the run, saying why and changing nothing, when: `$i` is missing or has no `Prefix:` line (tell the user to run `/refine i=<backlog> normalize=yes`); `$lens` is given and is not one of the three; `$c` is not a directory. If `proposals.md` does not exist, create it from `template.md`: the project name is `$i`'s title without `Backlog`, `## Notes` and `## Proposals` are written empty.
 
 ### 2. Fold decisions
 For each 💡 proposal with a filled `Decision:`:
-- `yes`, with optional text after it: promote. Add `### 📋 <PREFIX>-<n> <title>` (highest backlog number, `## Archived` ledger included, + 1) to the `$i` section matching the proposal's `Kind:` (`Bug` -> `## Bugs`, `Minor` -> `## Minor`, `Major` -> `## Major`), above its first item: the new ID is the highest, and sections are highest ID first. Below it: the `Problem:` text, a blank line, the `Proposal:` text, any text the user wrote after `yes` as `Note: <text>`, and `Proposed by scout (<lens>): [proposals-archive.md](proposals-archive.md) <proposal ID>`. Set `Next id:` in `$i` to `<PREFIX>-<n+1>`, adding the line under `Prefix:` if missing. Then set the proposal to ✅ and add `Backlog: <PREFIX>-<n>` under its `Decision:` line. Any other fix in `$i` (order, repeated IDs) belongs to refine.
+- `yes`, with optional text after it: promote. Add `### 📋 <PREFIX>-<n> <title>` (highest backlog number, `## Archived` ledger included, + 1) to the `$i` section matching the proposal's `Kind:` (`Bug` -> `## Bugs`, `Minor` -> `## Minor`, `Major` -> `## Major`), above its first item: the new ID is the highest, and sections are highest ID first. Below it: the `Problem:` text, a blank line, the `Proposal:` text, any text the user wrote after `yes` as `Note: <text>` (the `(auto)` of Auto is not a note), and `Proposed by scout (<lens>): [proposals-archive.md](proposals-archive.md) <proposal ID>`. Set `Next id:` in `$i` to `<PREFIX>-<n+1>`, adding the line under `Prefix:` if missing. Then set the proposal to ✅ and add `Backlog: <PREFIX>-<n>` under its `Decision:` line. Any other fix in `$i` (order, repeated IDs) belongs to refine.
 - `no`, with or without a reason: set it to ❌.
 
 Then move each decided proposal: append its full block to `proposals-archive.md`, remove it from `## Proposals`, and add its line to `## Decided`.
@@ -100,6 +104,22 @@ By the proposal's state:
 4. The session ends on the user's decision in chat. A message that starts with `yes` or `no`, about this proposal, is that decision: write it to the proposal's `Decision:` line in the user's words, then fold it as step 2 does. Anything else continues the discussion.
 
 If the session ends with no decision, the proposal stays 💡 with the edits made; a later run, with or without `id=`, picks it up as usual. Discuss never explores for new proposals.
+
+## Auto (`auto=yes`)
+Takes the accepted proposals further in the same run. Nothing goes ahead without the user: a proposal counts as accepted by its `Decision: yes`, or by being named in `$id`. Proposals written by this run stay 💡.
+
+**Arguments.** Check with step 1; on a failure refuse the run, say why, and change nothing. `$mode` is `1` or `2`, and without `auto=yes` is refused. `$branch` is `new` or `worktree`, and without `$mode` is refused. `branch=new` without `$id` is refused: there can be several items, and each needs a workspace of its own.
+
+**With `$id`.** No live session. By the proposal's state:
+- 💡 with an empty `Decision:`: write `Decision: yes (auto)`, then fold that one proposal as step 2 does.
+- 💡 with a filled `Decision:`: fold that one proposal as step 2 does. A `no` or an unreadable decision ends the run there.
+- In `## Decided`: change nothing. For a ✅, report the command that continues from its backlog item: `/refine i=<i> id=<backlog ID>` with this run's `c`, `auto`, `mode` and `branch`.
+
+**Without `$id`.** The procedure runs as written, with or without `$lens`. The accepted proposals are the ones promoted by step 2 of this run.
+
+**Hand over.** After step 6, run or skipped (with `$id`, after the fold), when at least one proposal was promoted: read and follow `refine/SKILL.md` with `i=<i> id=<the new backlog IDs> auto=yes`, plus `c=`, `mode=` and `branch=` when given; with `$mode` and without `$id`, always `branch=worktree`, also for a single item. The order of the IDs is the order of implementation: `Bug`, then `Minor`, then `Major`, and inside each the highest proposal ID first.
+
+**Report.** Step 7, then the report of `refine`.
 
 ## Lens: readiness
 Check each row in `$c`. Run what can be run; read the rest. A gap becomes a proposal; a pass is only reported.

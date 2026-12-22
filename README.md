@@ -39,7 +39,7 @@ The skills never commit the specs repo. Say "commit specs" to the agent, from an
 1. [`/incubate`](#1-incubate-a-new-project) (new projects only) refines a loose idea into a project brief and one seeded backlog per part.
 2. [`/refine`](#2-refine-the-backlog) explores backlog items while you are away and asks its questions in a file. [`/scout`](#feed-the-backlog-scout) (optional) proposes new items for you to accept or reject.
 3. [`/grilling`](#3-stress-test-an-idea) (optional) stress-tests an idea that is not in the backlog.
-4. [`/orchestrate`](#4-build-a-feature) turns a ready item or idea into a spec, task files and one commit per task.
+4. [`/implement`](#one-go-implement) turns a ready item into one commit. [`/orchestrate`](#4-build-a-feature) turns a bigger one, or an idea, into a spec, task files and one commit per task.
 5. [`/graduate`](#5-after-the-feature) retires the feature folder once it ships.
 
 Every step is also a skill you can run by hand.
@@ -72,7 +72,7 @@ next                                                              # same session
 
 ## 2. Refine the backlog
 
-`/refine` does the expensive part of a backlog item, the exploration, without you watching. For each item it reads the code, sizes the change, judges if it is worth doing, and writes the decisions it cannot make as questions in the item file. You answer there when you have time; the next run folds the answers in, until the item is ready to implement: in one go from the item file, or with `/orchestrate`.
+`/refine` does the expensive part of a backlog item, the exploration, without you watching. For each item it reads the code, sizes the change, judges if it is worth doing, and writes the decisions it cannot make as questions in the item file. You answer there when you have time; the next run folds the answers in, until the item is ready to implement: in one go with [`/implement`](#one-go-implement), or with `/orchestrate`.
 
 ![refine flow](docs/diagrams/refine.svg)
 
@@ -107,9 +107,11 @@ Implement more than one source, so playback survives when vidsrc is down.
 
 **Next round.** Answer in the item files, then type `next` in the same session: refine runs again with the same arguments. Only the exact word `next` starts a run. With `id=all`, refine picks up every 📋 item and every ❓ item you answered, and skips the rest.
 
-**Route.** `/orchestrate` when the change adds a module, a dependency, contract or schema, touches security or a public API, or spans more than ~5 files. Otherwise `one go`: one session implements straight from the item file. For a 🟢 item the report gives the `implement <item file>` prompt or the `/orchestrate` command.
+**Route.** `/orchestrate` when the change adds a module, a dependency, contract or schema, touches security or a public API, or spans more than ~5 files. Otherwise `one go`: `/implement` works straight from the item file. For a 🟢 item the report gives the `/implement` or the `/orchestrate` command.
 
-**Auto.** `auto=yes` answers every question with its recommendation (`rec (auto)` in Decisions), loops the rounds in one run and confirms the Understanding as `yes (auto)`, so items reach 🟢 without you. It stops and leaves the item ❓ on a drop question, on the step-back question, or after 5 rounds. Add `mode=1` (one go: a fresh subagent implements from the item file, one local commit titled `<ID> <title>`) or `mode=2` (`/orchestrate ... auto=yes` into `features/<slug>/` next to the backlog folder) to implement too, whatever `Route:` says. `auto=yes` needs `id`; `mode` needs `auto=yes` and exactly one ID; it also stops on a security or public-API touch and needs a clean tree in `c`. The item ends 🚧, also on a failure, which stays uncommitted; you review and set ✅. Never pushes.
+**Auto.** `auto=yes` answers every question with its recommendation (`rec (auto)` in Decisions), loops the rounds in one run and confirms the Understanding as `yes (auto)`, so items reach 🟢 without you. It stops and leaves the item ❓ on a drop question, on the step-back question, or after 5 rounds. Add `mode=1` (one go, with `/implement`) or `mode=2` (`/orchestrate ... auto=yes` into `features/<slug>/` next to the backlog folder) to implement too, whatever `Route:` says. `auto=yes` needs `id`; `mode` needs `auto=yes`, and also stops on a security, public-API, deployment or CI touch. The item ends 🚧, also on a failure, which stays uncommitted; you review and set ✅. Never pushes.
+
+**Branches and worktrees.** `mode` commits to the current branch of `c`. `branch=new` uses a new branch, `branch=worktree` a new branch in its own folder, `<c>-worktrees/<ID>-<slug>`. With several IDs or `id=all`, each item always gets its own worktree. They run one at a time, all from the same commit, and one failure does not stop the others. The report lists the files changed by more than one branch: see [Merging](#one-go-implement).
 
 ```
 /refine i=MoDb/backlog/modb-backlog.md normalize=yes          # once: convert a backlog to the format above
@@ -119,9 +121,24 @@ Implement more than one source, so playback survives when vidsrc is down.
 next                                                          # same session: next round
 /refine i=MoDb/backlog/modb-backlog.md id=all auto=yes c=~/src/mine/modb   # all eligible items to 🟢 on the recommendations
 /refine i=MoDb/backlog/modb-backlog.md id=MODB-6 auto=yes mode=1 c=~/src/mine/modb
+/refine i=MoDb/backlog/modb-backlog.md id=MODB-6,MODB-7 auto=yes mode=1 c=~/src/mine/modb   # one worktree per item
 ```
 
 Read-only on the codebase, except `mode`. It writes only item files, the backlog archive and, in the backlog, status emojis, `Item:` lines, repeated IDs, the order of the items, `Next id:` and the `## Archived` ledger.
+
+### One go: /implement
+
+`/implement` takes a 🟢 item to one local commit, titled `<ID> <title>`, without spec or task files. A fresh subagent writes the code; the run then checks the result itself, as `/execute-tasks` does: the floor check of the diff, then the Definition of Done commands of `docs/principles.md` (without them, the test, build and lint commands the repo documents). On a failure nothing is committed. The item ends 🚧. It needs a clean tree in `c`, except with `branch=worktree`.
+
+```
+/implement i=MoDb/backlog/items/MODB-6-search-crash.md c=~/src/mine/modb                   # current branch
+/implement i=MoDb/backlog/items/MODB-6-search-crash.md c=~/src/mine/modb branch=new
+/implement i=MoDb/backlog/items/MODB-6-search-crash.md c=~/src/mine/modb branch=worktree
+```
+
+**Local config in worktrees.** A worktree has no git-ignored files. If the build needs some (`local.properties`, `.env`), list them in a `.worktreeinclude` file at the root of the code repo, in `.gitignore` syntax: only those are copied.
+
+**Merging.** The runs never merge. Merge one branch at a time, or ask the agent to ("merge branch X"). Before each one after the first, bring the target branch into it, in its worktree, and run the tests again, even without conflicts: two branches can merge cleanly and still contradict each other. To reject an item, remove its worktree and branch.
 
 ### Feed the backlog: /scout
 
@@ -137,11 +154,20 @@ Read-only on the codebase, except `mode`. It writes only item files, the backlog
 
 Under each 💡 proposal write `Decision: yes` or `Decision: no <reason>`. The next run, with any lens or none, promotes `yes` into the backlog as 📋 (ready for `/refine`) and keeps `no` with its reason, so it is not proposed again. Decided proposals shrink to one line under `## Decided`; their full text moves to `proposals-archive.md`, so the file every run reads stays small. `## Notes` at the top of `proposals.md` steers every run (who the users are, what never to propose). Not sure about a proposal? `id=<proposal ID>` opens a live discussion of it: scout rechecks the evidence, answers your questions, edits the proposal when you ask, and records your `yes` or `no` from the chat. At most 5 proposals wait for a decision at a time. Run `readiness` first on a new project: the other lenses create work for agents.
 
+**Auto.** `auto=yes` hands the proposals accepted in the run to `/refine ... auto=yes`, up to 🟢; add `mode=1|2` to implement them too. Only what you accepted goes ahead: proposals written by the same run stay 💡.
+
+| Call | What goes ahead | Where `mode` implements |
+|------|-----------------|-------------------------|
+| `id=<proposal ID>` | that proposal; naming it counts as `yes` when `Decision:` is empty | current branch, or `branch=new\|worktree` |
+| no `id`, with or without `lens` | every proposal with `Decision: yes` | always one worktree per item: bugs, then minor, then major |
+
 ```
 /scout i=gymlog/backlog/gymlog-backlog.md lens=readiness c=~/src/mine/gymlog
 /scout i=gymlog/backlog/gymlog-backlog.md lens=bugs          # from inside the code repo
 /scout i=gymlog/backlog/gymlog-backlog.md                    # no lens: only fold your decisions
 /scout i=gymlog/backlog/gymlog-backlog.md id=GYMLOG-P3        # discuss one proposal live, decide in chat
+/scout i=gymlog/backlog/gymlog-backlog.md auto=yes mode=1     # every yes: backlog, refine, one worktree each
+/scout i=gymlog/backlog/gymlog-backlog.md id=GYMLOG-P3 auto=yes mode=1 branch=new
 ```
 
 Read-only on the codebase: it runs the project's own test and build commands, never starts the app against shared data, and never copies a secret.
@@ -235,7 +261,8 @@ Every stage of `/orchestrate` is its own skill:
 |-------|-----------------|
 | `incubate` | ideas backlog (+ idea IDs) -> `ideas/items/<ID>-<slug>.md`; on yes, `<project>/` brief + one backlog per part |
 | `refine` | backlog file (+ item IDs) -> `backlog/items/<ID>-<slug>.md`, backlog statuses, done items to `<project>-backlog-archive.md` |
-| `scout` | backlog file (+ lens or proposal ID) -> `backlog/proposals.md`; on yes, new 📋 backlog items |
+| `scout` | backlog file (+ lens or proposal ID) -> `backlog/proposals.md`; on yes, new 📋 backlog items (with `auto=yes` refined, with `mode` implemented) |
+| `implement` | one 🟢 item file -> one commit, on the current branch, a new branch or a worktree |
 | `grilling` | idea, plan or decision -> confirmed understanding (file only with `o=`) |
 | `orchestrate` | idea, draft, item or summary -> spec, tasks, committed code |
 | `plan-tasks` | approved spec -> `tasks/todo/<p>-task-NN.md` |
@@ -259,9 +286,9 @@ Every stage of `/orchestrate` is its own skill:
 
 | Arg | Stands for | Used by |
 |-----|-----------|---------|
-| `i` | input file (incubate: an idea text file to import) | incubate, refine, scout, grilling, orchestrate, plan-tasks, task-execute, tdd, task-review, task-verify, execute-tasks, conversation |
+| `i` | input file (incubate: an idea text file to import) | incubate, refine, scout, implement, grilling, orchestrate, plan-tasks, task-execute, tdd, task-review, task-verify, execute-tasks, conversation |
 | `o` | output file or directory | all writing skills |
-| `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, scout, orchestrate, execute-tasks, task-execute, tdd, task-review, task-verify |
+| `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, scout, implement, orchestrate, execute-tasks, task-execute, tdd, task-review, task-verify |
 | `p` | prefix (filenames, task IDs) or commit prefix | orchestrate, plan-tasks, graduate, execute-tasks |
 | `e` | executor (`e=tdd`) | execute-tasks |
 | `to` | last task number, inclusive | execute-tasks |
@@ -272,6 +299,7 @@ Every stage of `/orchestrate` is its own skill:
 | `id` | backlog item or idea IDs, or `all`; refine: omit to only tidy the backlog; scout: one proposal ID | incubate, refine, scout |
 | `b` | ideas backlog | incubate |
 | `normalize` | rewrite the backlog into the canonical format (`yes`) | refine |
-| `auto` | take every recommended answer, no gates (`yes`) | refine, orchestrate |
-| `mode` | implement after `auto=yes`: `1` one go, `2` orchestrate | refine |
+| `auto` | take every recommended answer, no gates (`yes`); scout: refine the accepted proposals that way | refine, scout, orchestrate |
+| `mode` | implement after `auto=yes`: `1` one go, `2` orchestrate | refine, scout |
+| `branch` | where to implement: `new` branch or `worktree` (default: current branch; several items: always `worktree`) | implement, refine, scout |
 | `lens` | what to look for: `readiness`, `product` or `bugs` | scout |

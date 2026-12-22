@@ -1,14 +1,14 @@
 ---
 name: refine
 description: "Unattended backlog refinement. Explore the codebase for each backlog item, write findings, a verdict, a route (one go or orchestrate) and open questions (each with options and one recommended) to an item file the user answers later. With auto=yes it takes every recommended answer itself, and with mode=1|2 it also implements. Without id it only tidies the backlog (IDs, order, next id, archive). Also normalizes a backlog into the canonical format."
-argument-hint: "i=<backlog.md> [id=<ID,ID|all>] [c=<codebase>] [auto=yes] [mode=1|2] [normalize=yes]"
+argument-hint: "i=<backlog.md> [id=<ID,ID|all>] [c=<codebase>] [auto=yes] [mode=1|2] [branch=new|worktree] [normalize=yes]"
 disable-model-invocation: true
 ---
 
 # refine
 
 ## Purpose
-Capturing an idea is cheap; exploring it is the expensive part. `refine` does the exploration while the user is away: for each backlog item it reads the code, sizes the change, judges whether it is worth doing, and writes the decisions it cannot make as questions in the item's file. The user answers in the file when they have time; the next run folds the answers in and asks the follow-ups, until the item is ready to implement: in one go from the item file, or with `/orchestrate`.
+Capturing an idea is cheap; exploring it is the expensive part. `refine` does the exploration while the user is away: for each backlog item it reads the code, sizes the change, judges whether it is worth doing, and writes the decisions it cannot make as questions in the item's file. The user answers in the file when they have time; the next run folds the answers in and asks the follow-ups, until the item is ready to implement: in one go with `/implement`, or with `/orchestrate`.
 
 ```
 backlog item (📋)
@@ -17,7 +17,7 @@ backlog item (📋)
   -> refine: answers -> Decisions, follow-ups      -> ❓ again
   -> refine: nothing open -> Understanding + confirm question  -> ❓
   -> user answers yes                              -> 🟢 (ready)
-  -> Route: one go        one session implements straight from the item file
+  -> Route: one go        /implement i=backlog/items/<ID>-<slug>.md
   -> Route: /orchestrate  /orchestrate i=backlog/items/<ID>-<slug>.md
 ```
 
@@ -28,7 +28,8 @@ It is `grilling` made asynchronous: same recommended answers, confidence, stop t
 - `$id` - comma-separated item IDs (`MODB-3,MODB-5`) or `all` (any case) for every eligible item. Omit to only tidy `$i`: Fix, Archive and Order run, no item is processed and `$c` is not read.
 - `$c` - codebase root. Optional, defaults to the current working directory.
 - `$auto` - `yes` to answer every question with its recommended option and loop the rounds in one run, up to 🟢 (see Auto mode). Omit to refine as below.
-- `$mode` - implement after auto mode reaches 🟢: `1` one go, `2` `/orchestrate`, whatever `Route:` says (see Implement). Needs `auto=yes` and exactly one `$id`.
+- `$mode` - implement after auto mode reaches 🟢: `1` one go with `/implement`, `2` `/orchestrate`, whatever `Route:` says (see Implement). Needs `auto=yes`.
+- `$branch` - where `$mode` implements: omitted, the current branch of `$c`; `new`, a new branch; `worktree`, a new branch in its own git worktree. More than one item always uses worktrees. Needs `$mode`.
 - `$normalize` - `yes` to rewrite `$i` into the canonical format (see Normalize). Omit to refine.
 
 ## Backlog format (canonical)
@@ -98,7 +99,7 @@ For each item:
    **Fold notes.** Each entry in `## Notes` is the user's fact or decision. Check a fact against `$c` and correct `## Findings`; if the code contradicts it, keep the note and add a question showing both. Move each note to `## Decisions` as `Note (round <r>): <text>`, then leave `## Notes` empty. A note that contradicts an earlier decision is not resolved by refine: open a question with both as options.
 3. **Explore** `$c` for what the item touches. Write `## Findings` as facts with `file:line`. For a bug: the path from symptom to cause, and the root cause or ranked hypotheses with the evidence for each.
 4. **Size** with the tier table in `orchestrate/SKILL.md` step 0 (trivial, small, standard). Write it to `Tier:` with the signal that set it.
-   **Route.** `/orchestrate` when the change adds a module or package, adds a dependency, contract or schema, touches security or a public API (as listed in `orchestrate/SKILL.md` step 0), or spans more than ~5 files. Otherwise `one go`: one session implements it straight from the item file, without spec or task files. Write it to `Route:` with the signal that set it, and append `(provisional)` while the item has open questions.
+   **Route.** `/orchestrate` when the change adds a module or package, adds a dependency, contract or schema, touches security or a public API (as listed in `orchestrate/SKILL.md` step 0), or spans more than ~5 files. Otherwise `one go`: `/implement` does it straight from the item file, without spec or task files. Write it to `Route:` with the signal that set it, and append `(provisional)` while the item has open questions.
 5. **Verdict.** Worth doing, not worth it, or trivial (make the change directly, skip `orchestrate`). One paragraph, with the reason. If not worth it, add a drop question with that as the recommended answer.
 6. **Questions.** Write the decisions the item still needs, most decisive first, at most 5 per round. Only questions that are independent of every open question; one whose answer depends on another waits for the next round. Each question has context (why it matters), 2-4 options with exactly one marked `(Recommended: <reason>)`, and an empty `Answer:` line. When options do not fit, ask open and still give a recommended answer.
 7. **Stop test.** Passes when there are no open questions and you can predict the user's reaction to the next three questions you would ask. Then write `## Understanding` (Outcome, User, Why now, Success, Constraint, Out of scope; Out of scope is mandatory) from the backlog description and Decisions only. It must stand alone: `orchestrate` reads the item file, not the backlog. Then add the confirm question as the only open question: `Is the Understanding right?`, context `yes marks the item ready; anything else is a correction`, no options and no recommended answer (`rec` does not apply). The item is ready only after a `yes` (step 2).
@@ -123,7 +124,7 @@ Fix and Order write only what is off: a tidy backlog with nothing to process or 
 
 ### 4. Report
 One line per processed item: ID, new status, tier, route, number of open questions (`confirm` when the only one is the confirm question, `floor` when a step-back question was added). Then the skipped items and why (waiting answers, not eligible, not found, repeated ID), and the IDs archived by this run. Then what Fix and Order changed, one line each: an ID change as `<old ID> -> <new ID> <title>`, saying which of the two items was processed when `$id` named the old one, and adding, for an item with a `Proposed by scout` line, that `proposals.md` still shows the old ID; the sections sorted; the new `Next id:`. Then the problems found and not fixed, with what the user has to do. Without `$id`, then list the eligible items (ID and title, saying which ❓ have answers waiting to be folded) and end with the command that processes them, ready to paste: `/refine i=<i> id=all c=<codebase>`, with `$c` when it was given; with no eligible items, say so instead. Next step for 🟢 items, by route:
-- one go: a prompt ready to paste in a session at `$c`: `implement <item file> (Findings, Decisions, Understanding)`.
+- one go: `/implement i=<item file> c=<codebase>`, with `$c` when it was given; add `branch=new` or `branch=worktree` to keep it off the current branch.
 - /orchestrate: `/orchestrate i=<item file> o=features/<slug>/ p=<prefix>`.
 
 When at least one processed item is still ❓, end the report with: `Answer in the item files, then type next here to run the next round with the same arguments.`
@@ -134,7 +135,7 @@ In the same session, a message that is exactly `next` starts the next round: run
 ## Auto mode (`auto=yes`)
 For items where the user would take the recommendations anyway. The procedure above runs with these changes; everything not named here is unchanged.
 
-**Arguments.** Check before step 1; on a failure refuse the run, say why, and change nothing. `$mode` without `auto=yes` is refused. `$mode` takes one item: `$id` must name exactly one ID (not `all`, not a list). `$mode` is `1` or `2`. `auto=yes` without `$id` is refused: there is no item to process. `auto=yes` without `$mode` takes IDs or `all`.
+**Arguments.** Check before step 1; on a failure refuse the run, say why, and change nothing. `auto=yes` without `$id` is refused: there is no item to process. `$mode` is `1` or `2`, and without `auto=yes` is refused. `$branch` is `new` or `worktree`, and without `$mode` is refused. With `$mode` and an `$id` that is `all` or a list, `$branch` is `worktree` also when omitted, and `new` is refused: each item needs a workspace of its own.
 
 **Eligible.** 📋, and every ❓ item. Drop, step-back and confirm questions are never answered by `rec (auto)`: an item with one of them open and unanswered is skipped as waiting answers.
 
@@ -144,24 +145,25 @@ For items where the user would take the recommendations anyway. The procedure ab
 - the round wrote a drop question (step 5): `rec` would drop an item nobody has read the reason for;
 - the floor added a step-back question (step 7): its recommended answer needs the user;
 - 5 rounds of this run pass without passing the stop test;
-- with `$mode` only: the stop test passes but the change touches security or a public API (as listed in `orchestrate/SKILL.md` step 0). The confirm question stays open, its context naming the touch; the user answers it as in a normal run.
+- with `$mode` only: the stop test passes but the change touches security or a public API (as listed in `orchestrate/SKILL.md` step 0), deployment or CI. The confirm question stays open, its context naming the touch; the user answers it as in a normal run.
 
 **Confirm.** When the stop test passes, record `Q<n> (round <r>): Is the Understanding right? -> yes (auto)` in `## Decisions` and set the item 🟢.
 
 **Report.** As step 4, with `auto` and the number of rounds of this run per item, and the stop reason for each item left ❓. Without `$mode` the run ends there: the user implements the 🟢 items by hand from the report.
 
 ## Implement (`mode=1|2`)
-Runs after step 3, only when auto mode left the one item 🟢. Unattended: never ask in chat, never push, never set ✅.
+Runs after step 3, on the items of `$id` that this run left 🟢. Unattended: never ask in chat, never push, never merge, never set ✅.
 
-**mode=1, one go.**
-1. In `$c`: it is a git repository and `git status --porcelain` lists nothing but files this run wrote (the item file and `$i`, when they live in `$c`). Otherwise stop: the item stays 🟢, and the report lists the dirty paths.
-2. A fresh subagent implements, with the prompt `implement <item file> (Findings, Decisions, Understanding)`, `$c` as working directory, and these limits: no git writes of any kind, nothing outside what the item needs. It returns `done`, or `failed` with the reason.
-3. Set the item 🚧 in `$i` and in the item file's `Status:`.
-4. `done`: one local commit in `$c`, `git add -A`, title `<ID> <item title>`, a single line with no trailer or tool footer. `failed`: commit nothing; the work stays uncommitted in `$c`.
+**Several items.** One at a time, never in parallel: tests may share a port, a database or a device. Follow the order of `$id`; for `all`, the order of the backlog, top to bottom. Every worktree starts from the same commit of `$c`, so no item sees the code of another. A failed or refused item does not stop the run: go on to the next.
 
-**mode=2, orchestrate.** Read and follow `orchestrate/SKILL.md` with `i=<item file> o=<project>/features/<slug>/ p=<ID> auto=yes`, and `c=<c>` when `$c` was given. `<project>` is the folder that holds the backlog's folder, so `features/` sits next to it; `<slug>` is the item file's slug. When orchestrate ends, complete or halted, set the item 🚧 in `$i` and in the item file's `Status:`.
+**mode=1, one go.** Read and follow `implement/SKILL.md` with `i=<item file>`, and `c=<c>` and `branch=<branch>` when they apply. It checks, implements, validates, commits and sets the item 🚧. When it refuses, the item stays 🟢.
 
-**Report.** The item's line from step 4, then: the mode, the outcome (commit subject, or for mode=2 the orchestrate final report), and on a failure the reason and the uncommitted paths in `$c`. Next step: review the work, then set ✅ yourself.
+**mode=2, orchestrate.**
+1. With `$branch`, create the workspace as `implement/SKILL.md` steps 1 and 2; `<work>` is the folder it gives. When it refuses, the item stays 🟢. Without `$branch`, `<work>` is `$c`.
+2. Read and follow `orchestrate/SKILL.md` with `i=<item file> o=<project>/features/<slug>/ p=<ID> c=<work> auto=yes`, with absolute paths. `<project>` is the folder that holds the backlog's folder, so `features/` sits next to it; `<slug>` is the item file's slug.
+3. When orchestrate ends, complete or halted, set the item 🚧 in `$i` and in the item file's `Status:`. With `branch=new`, go back to the original branch only when it completed.
+
+**Report.** Per item, in the order they ran: its line from step 4, the mode, the outcome (the `implement` report, or the orchestrate final report), its branch and worktree folder, and on a failure the reason and where the uncommitted work is. Then the items not implemented and why. With more than one branch, list the files each one changed (`git diff --name-only <start commit> <branch>`) and mark those changed by more than one: they need care when merging. Next step: review the work, merge one branch at a time as in `implement/SKILL.md` (Merging a branch), then set ✅ yourself.
 
 ## Normalize (`normalize=yes`)
 Rewrite `$i` into the canonical format without losing text.
