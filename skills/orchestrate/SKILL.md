@@ -55,7 +55,7 @@ State the tier and the signals behind it in one line. The user can override it; 
 When a later step finds more than the tier assumed (a decision `$c` cannot settle, a second file, a security touch), move up a tier, say so, and continue with that tier's steps. Never move down without the user.
 
 ### 1. Interview
-Read `$i`. If it records a confirmed understanding (e.g. a `/grilling` summary), treat what it settles as decided and ask only about the gaps. If `overview/principles.md` exists, its rules are binding.
+Read `$i`. If it records a confirmed understanding (e.g. a `/grilling` summary), treat what it settles as decided and ask only about the gaps. If `$c/docs/principles.md` exists, its rules are binding.
 
 Interview in the style of `grilling/SKILL.md`: one question at a time, each with your recommended answer. Look facts up in `$c` instead of asking; the decisions are the user's.
 

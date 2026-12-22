@@ -45,7 +45,7 @@ This keeps task five out of the context of tasks one to four, and keeps any agen
 ## Validate
 When the executor left the task `Done` in `tasks/done/`, validate it yourself, not in a subagent, from `$c`. This is the one check of the run that no executor's word decides.
 1. **Floor**: scan the task's diff for moves that lower the bar (see Floor).
-2. **Commands**: the task's `Validate` commands, then the `Definition of Done` commands of `overview/principles.md` when it has them. Run each exactly as written, in the order listed. Only the exit codes count: 0 passes, anything else fails. A command that does not end by itself (a dev server, a watcher) is stopped and counts as failed.
+2. **Commands**: the task's `Validate` commands, then the `Definition of Done` commands of `$c/docs/principles.md` when it has them. Run each exactly as written, in the order listed. Only the exit codes count: 0 passes, anything else fails. A command that does not end by itself (a dev server, a watcher) is stopped and counts as failed.
 
 Write `tasks/feedback/<task-id>-validate-<NN>.md` following `template.md` (`<NN>` = the task's current `Attempts`, zero-padded; never overwrite an earlier report): `verdict: PASS` when the floor is clean and every command exits 0, else `FAIL` with one `failed_checks` line per floor hit and per failing command. This report is the only file this skill writes.
 
@@ -56,7 +56,7 @@ The diff is everything uncommitted in `$c`: `git diff HEAD` plus untracked files
 - **Test made easier**: a skip or focus marker added (`.skip`, `.only`, `xit`, `xdescribe`, `@Disabled`, `@Ignore`, `@pytest.mark.skip`, `t.Skip`, `#[ignore]`), a test file deleted, or assertions removed from a test that stays.
 - **Checker silenced**: a new suppression comment (`@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `# noqa`, `# type: ignore`, `@SuppressWarnings`, `//nolint`, `#[allow(`, `istanbul ignore`, `NOSONAR`, `nosemgrep`).
 - **Unfinished work**: a stub that throws instead of doing the work (`NotImplementedError`, `UnsupportedOperationException`, `todo!()`, `unimplemented!()`, "not implemented"), an empty `catch` or `except` block, or a `TODO` or `FIXME` standing in for what the task asks for.
-- **Bar moved**: test, lint, type-check, coverage, build or CI config, or `overview/principles.md`, edited to lower a threshold, exclude a path, or remove a check.
+- **Bar moved**: test, lint, type-check, coverage, build or CI config, or `$c/docs/principles.md`, edited to lower a threshold, exclude a path, or remove a check.
 
 A line moved unchanged is not a hit. A move is allowed only when the task's `Scope notes: In` names that exact change (e.g. "remove the legacy export and its tests"). Every other hit is a `failed_checks` line `floor: <move> at <file:line>`.
 
