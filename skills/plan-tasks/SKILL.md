@@ -27,6 +27,7 @@ Turn an approved spec (`<p>-spec.md` from `orchestrate`, or any plan with `Statu
 - `execute-tasks` runs each `Validate` command itself, from the codebase root, and goes by the exit code alone. So each one must run from there, end by itself, and exit 0 only on success. Leave out a command that does not (a dev server, a watcher, one that needs a human).
 - No `TBD` in scope, criteria, or Done.
 - Write each task file's `Source:` header as a path relative to the task file's own folder (e.g. `../../auth-spec.md` from `tasks/todo/`), never absolute.
+- Language: write the prose in the language of the spec, unless the user explicitly asks for another. The H1 title is always in English, because it becomes the commit message. Section labels, field names, `Status:` values and the words `Given`, `When`, `Then` stay in English, exactly as in `template.md`: the executors read them.
 
 ## Output
 One file per task in `$o`, named `$p-task-<NN>.md` with `<NN>` zero-padded (01, 02, ...), following `template.md`.

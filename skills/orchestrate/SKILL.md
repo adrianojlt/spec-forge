@@ -33,6 +33,7 @@ This is the only skill that produces a spec. To plan without executing, stop at 
 - This skill writes the spec and nothing else by hand. Task files belong to `plan-tasks`; code, task status and commits belong to `execute-tasks` and the executor it drives. The only exceptions are creating `tasks/done/` and the optional artifacts commit in step 4.
 - If a delegated skill fails, stop and report. No silent recovery.
 - If the user says stop, stop and report what exists on disk and what remains.
+- Language: interview and write the spec's prose in the language of `$i` (for an item file, of its prose), or of the idea in the conversation; when that is ambiguous, in English. A spec that already exists keeps its language. An explicit request from the user wins; pass it on to `plan-tasks`. Section headings, field names, `Status:` values, `Given/When/Then` and `(auto)` stay in English, exactly as in `template.md`: other skills read them.
 
 ## Procedure
 

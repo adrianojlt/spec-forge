@@ -45,6 +45,7 @@ Run `readiness` first on a new project: the other lenses produce work for agents
 - Web searches (`product`) are generic ("workout logging app features"), never project code or private details.
 - Proposal IDs are `<PREFIX>-P<n>`, with the backlog's `Prefix:`, sequential and never reused: the next one is the highest in `proposals.md`, ledger included, + 1.
 - At most 5 proposals waiting for a decision (💡) in the file, across lenses. This run writes at most 5 minus the ones already waiting.
+- Language: write the title and prose of new proposals in the language of `## Notes`; when it is empty or ambiguous, in English. An explicit request from the user wins. The rest is as `refine/SKILL.md`, Language: headings, field names, fixed values and keywords stay in English, and an edited proposal keeps its language.
 
 ## Proposals file
 `proposals.md` next to `$i`, following `template.md`, kept small because every run reads it whole:
@@ -65,7 +66,7 @@ For each 💡 proposal with a filled `Decision:`:
 - `no`, with or without a reason: set it to ❌.
 
 Then move each decided proposal: append its full block to `proposals-archive.md`, remove it from `## Proposals`, and add its line to `## Decided`.
-- Anything else ("maybe", "later", a question): leave it 💡 and list it in the report as unreadable; only `yes` and `no` decide.
+- Anything else ("maybe", "later", a question): leave it 💡 and list it in the report as unreadable; only `yes` and `no` decide, or the same plain word in another language (`sim`, `não`).
 
 Last, also when nothing was decided: if the blocks left in `## Proposals` are not highest ID first, sort them, moving each whole and verbatim, `Decision:` line included. Never sort `## Decided` or the archive.
 

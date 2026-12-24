@@ -23,6 +23,7 @@ Run it when you stop touching the feature, not when the build loop ends. "Tasks 
 - Never delete. Move everything except the seed draft and the new decision record into `$o/archive/`, preserving subfolders (e.g. `archive/tasks/done/...`). Use `git mv` when tracked; otherwise `mv`, and warn that history is not preserved.
 - Record only decisions the draft, spec, task files and feedback actually state: what the feature does, decisions and why, rejected alternatives, gotchas found during implementation. Where a rationale is missing, write "rationale not recorded".
 - The decision record is at most one page, date-stamped as a snapshot, and links the draft and archived files by paths relative to its own folder.
+- Language: write the record in the language of the seed draft; when that is ambiguous, in English. An explicit request from the user wins. Section headings, field names and `Status:` stay in English, as in `template.md`. The HTML uses the language of the Markdown record, and its `<html lang>` says so.
 
 ## HTML (`h=yes`)
 - Already graduated (`$o/<p>-decision.md` exists): write only the HTML from the existing record. Move nothing, leave the Markdown unchanged.

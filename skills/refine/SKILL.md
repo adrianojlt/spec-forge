@@ -72,6 +72,14 @@ Implement more than one source, so playback survives when vidsrc is down.
 - Status transitions owned by refine: 📋 -> ❓, ❓ -> ❓, ❓ -> 🟢 only when the user answered yes to the confirm question (or `yes (auto)` in auto mode), ❓ -> ❌ only when the user answered yes to a drop question, and 🟢 -> 🚧 only after Implement ran. ✅ belongs to the user.
 - Paths in item file headers are relative to the item file's own folder, never absolute.
 
+## Language
+- Write the prose of the item file (findings, verdict, questions, options, decisions, Understanding) in the language of the item's title and description in the backlog. When that is ambiguous or too short to tell, use English.
+- An item file that already has findings keeps its language. The user's answers and notes never change it.
+- An explicit request from the user ("write it in English") wins over both. Pass it on to every subagent and delegated skill.
+- Always in English, exactly as written here and in `template.md`, because the skills read them: section headings, field names and their fixed values, labels (`Context:`, `Answer:`, `Recommended:`, `Outcome:`), and keywords (`rec`, `yes`, `auto`). The fixed questions, such as the confirm question, are prose: translate them, but keep the keywords inside them.
+- A plain yes or no in the file's language (`sim`, `não`) counts as `yes` or `no`.
+- Never translate the user's text, quotes, code, commands or paths.
+
 ## Procedure (refine)
 
 ### 1. Select

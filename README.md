@@ -44,6 +44,12 @@ The skills never commit the specs repo. Say "commit specs" to the agent, from an
 
 Every step is also a skill you can run by hand.
 
+### Language
+
+The skills that write specs follow the language you write in: an idea in Portuguese gets Portuguese findings, questions, spec and tasks; an idea in English gets English. Each backlog item is judged on its own, and a file that already exists keeps its language. Text too short or mixed to tell gets English. `/scout` has no text of yours to follow, so it uses the language of `## Notes` in `proposals.md`, or English when it is empty.
+
+Headings, field names and keywords (`Status:`, `rec`, `yes`) always stay in English, because the skills read them; so do task titles, which become commit messages. Code follows the codebase, not the spec. To override, say it when you run the skill: `/refine i=... id=MODB-3, write it in English`.
+
 ## 1. Incubate a new project
 
 `/incubate` is `/refine` for ideas that are not a project yet: no codebase, maybe several repos. Ideas live in one backlog at the specs root, `ideas/ideas-backlog.md`, in refine's format with one `## Ideas` section and prefix `IDEA`. The question loop is refine's (item file, `Answer:` lines, `rec`, `## Notes`, `next`, explicit `yes`), but it explores your own repos (stack you use, code to reuse) and the web (prior art, libraries), and its questions shape a project: MVP, stack, parts with one repo each, contracts between parts, build order.

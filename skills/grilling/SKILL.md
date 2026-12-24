@@ -23,6 +23,7 @@ Interview the user relentlessly about a plan, decision, or idea, walking down ea
 - Do not act on the plan until the user confirms a shared understanding has been reached, and not in the turn they confirm it (Step 6).
 - "Sounds good", "whatever you think", and silence are not confirmation. See Step 4.
 - If `$o` is set, write the `Source:` header as a path relative to the output file's own folder (e.g. `./auth-idea.md`), never absolute.
+- Language: ask, restate and write `$o` in the language of the idea or of `$i`; when that is ambiguous, in English. An explicit request from the user wins. Labels (`CONFIDENCE:`, `RECOMMEND:`, `Outcome:`, `Source:`) stay in English. A plain yes in that language is a yes; a vague approval in that language is not (see Step 4).
 
 ## Procedure
 
