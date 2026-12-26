@@ -69,19 +69,22 @@ State the shared understanding back in the user's own words, then wait for an ex
 - Success:      <one line - how we know it worked>
 - Constraint:   <one line - the binding limit>
 - Out of scope: <one line - what we are explicitly not doing>
+- Decisions:    <one line per decision settled in the interview - what was chosen, why, and the option rejected>
 
 Yes / no / refine?
 ```
 
-`Out of scope` is mandatory. Silent disagreement about non-goals is half of all misalignment.
+`Out of scope` is mandatory. Silent disagreement about non-goals is half of all misalignment. `Decisions` lists every one that changes what gets built: a later session sees only this summary, not the interview.
 
 Not a yes: "whatever you think is best" (delegation - re-ask with two concrete options), "sounds good" or "sure, let's go" (often a polite exit - ask "anything you'd refine?"), silence, or silence followed by "ok, let's start" (the user gave up on the interview - ask what you missed). Fold every correction in and restate. Loop until an explicit yes. Do not proceed or act until then.
 
 **Step 5 - Write output (only if `$o` set)**
 If `$o` was provided, write the confirmed shared understanding to it. Never write before the explicit yes; the file itself implies a confirmation the user did not give.
 
+If the file already exists, ask before writing: replace it, or use another path. Never replace a `refine` or `incubate` item file: add the understanding under its `## Notes` and change nothing else, no `Source:` header. The same holds for a path the user names in Step 6.
+
 **Step 6 - Stop**
-After the yes (and the file, when `$o` is set), state the confirmed understanding, offer the next step (`/orchestrate i=<o>` when `$o` is set, otherwise offer to save it to a path the user names), and end the turn. Start no downstream work in the same turn; the user picks what comes next.
+After the yes (and the file, when `$o` is set), state the confirmed understanding, offer the next step (`/orchestrate i=<o>` when `$o` is set, or the next `/refine` or `/incubate` run when it is their item file; otherwise offer to save it to a path the user names), and end the turn. Start no downstream work in the same turn; the user picks what comes next.
 
 ## Output contract
 - No file by default - the shared understanding lives in the conversation.

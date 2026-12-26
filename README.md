@@ -180,7 +180,7 @@ Read-only on the codebase: it runs the project's own test and build commands, ne
 
 ## 3. Stress-test an idea
 
-`/grilling` is a live interview, the synchronous version of `/refine`. One question at a time, each with a recommended answer and a confidence number; facts come from the code, decisions are yours. It stops when it can predict your next three answers, restates the understanding (outcome, user, why now, success, constraint, out of scope) and waits for an explicit yes ("sounds good" is not one). It starts nothing itself.
+`/grilling` is a live interview, the synchronous version of `/refine`. One question at a time, each with a recommended answer and a confidence number; facts come from the code, decisions are yours. It stops when it can predict your next three answers, restates the understanding (outcome, user, why now, success, constraint, out of scope, decisions) and waits for an explicit yes ("sounds good" is not one). It starts nothing itself.
 
 ![grilling flow](docs/diagrams/grilling.svg)
 
