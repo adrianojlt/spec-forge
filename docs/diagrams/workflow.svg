@@ -39,7 +39,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="470.0" y="287.0" text-anchor="middle" class="s">/orchestrate only, approved by you (gate 1)</text>
 <rect x="270" y="344" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
 <text x="470.0" y="369.0" text-anchor="middle" class="m">features/&lt;slug&gt;/tasks/todo/&lt;p&gt;-task-NN.md</text>
-<text x="470.0" y="387.0" text-anchor="middle" class="s">one per slice, plus a start file from /plan-tasks</text>
+<text x="470.0" y="387.0" text-anchor="middle" class="s">one by default, one per slice with a spec, + start file</text>
 <rect x="270" y="444" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
 <text x="470.0" y="469.0" text-anchor="middle" class="m">features/&lt;slug&gt;/tasks/done/</text>
 <text x="470.0" y="487.0" text-anchor="middle" class="s">code + one commit per task</text>

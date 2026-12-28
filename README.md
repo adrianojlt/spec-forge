@@ -204,7 +204,7 @@ Discuss the idea, turn it into tasks in the same session, then run them in a new
 /execute-tasks i=MoDb/features/user-info/tasks/todo/user-info-start.md
 ```
 
-`/plan-tasks` reads the conversation itself, so there is nothing to save first. It also takes a 🟢 item (`i=`). It writes one file per task, plus:
+`/plan-tasks` reads the conversation itself, so there is nothing to save first. It also takes a 🟢 item (`i=`). It writes one task for the whole work by default, and splits only when a part should be released or reverted on its own, the work crosses two repos or a server and its client, or it is too big for one run (more than ~15 files or ~15 Given/When/Then). `one=yes` forces a single task. Besides the task files, it writes:
 
 - **Start file** (`<p>-start.md`), the only one you run: the order with the repo of each task, the decisions already made, the limits of the run, the final checks, and your steps afterwards (e.g. what to push first).
 - **Contract** (`<p>-contract.md`), only when tasks share names or formats, such as an API between a server and an app.
@@ -319,6 +319,7 @@ Every stage of `/orchestrate` is its own skill:
 | `o` | output file or directory | all writing skills |
 | `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, scout, implement, orchestrate, plan-tasks, execute-tasks, task-execute, tdd, task-review, task-verify |
 | `p` | prefix (filenames, task IDs) or commit prefix | orchestrate, plan-tasks, graduate, execute-tasks |
+| `one` | write a single task for all the work (`yes`) | plan-tasks |
 | `e` | executor (`e=tdd`) | execute-tasks |
 | `to` | last task number, inclusive | execute-tasks |
 | `r` / `v` | run task-review / task-verify (`yes`) | execute-tasks |

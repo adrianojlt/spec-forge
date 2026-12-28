@@ -1,7 +1,7 @@
 ---
 name: plan-tasks
-description: "Decompose agreed work into task files, one per vertical slice, each with Given/When/Then acceptance criteria. Takes the current conversation, a ready backlog item or an approved spec. From a conversation or an item it also writes the start file that /execute-tasks runs."
-argument-hint: "[i=<path>] o=<path> p=<prefix> [c=<codebase>]"
+description: "Turn agreed work into as few task files as it needs, each with Given/When/Then acceptance criteria. Takes the current conversation, a ready backlog item or an approved spec. From a conversation or an item it also writes the start file that /execute-tasks runs."
+argument-hint: "[i=<path>] o=<path> p=<prefix> [c=<codebase>] [one=yes]"
 disable-model-invocation: true
 ---
 
@@ -20,13 +20,13 @@ approved spec            -> tasks/todo/*.md                                     
 - `$o` - the feature folder (e.g. `features/user-auth/`); tasks go to its `tasks/todo/`. A path that already ends in `tasks/todo/` is that folder.
 - `$p` - prefix for file names and task IDs (e.g. `user-auth`)
 - `$c` - codebase root. Optional, defaults to the current working directory. The work may also touch other repos named in the source.
+- `$one` - `one=yes` writes a single task for all the work (see How many tasks). Omit it to let the skill decide.
 
 Ask for `$o` or `$p` when missing.
 
 ## Rules
 - Writes only the files listed under Output. Never edit code, never start the implementation.
 - The source must be decided. A spec or plan needs `Status: Approved`, an item needs to be 🟢 in the backlog; if not, or if a question is open whose answer changes the tasks, settle it with the user before writing.
-- Default to one task per slice of the plan. Split a slice when it is too big for one executor run: it touches more than ~5 files, needs more than ~5 Given/When/Then, spans two independent subsystems, or its title needs an "and". Also split a slice that holds parts that ship independently.
 - Never split by layer. "Set up the database schema" is not a task; "User can log in with email and password" is. Every task delivers something a user or stakeholder can observe working. The one exception is a boundary between two repos, or between a server and its client: each side is a task, and the contract holds what they share.
 - Acceptance criteria are Given/When/Then, checkable without judgment, and cover at least one failure path besides the happy path. Carry over the slice's criteria from the plan when it has them, and add what is missing.
 - Every criterion and the Done condition must be checkable by the executor, in the environment it runs in. What only a human can confirm (another OS, a real device, a visual judgement) is not a criterion: it goes under `Manual checks`, carried over from the slice when the plan lists it. Never write a task that holds only manual checks; attach them to the last task that touches that behavior.
@@ -36,6 +36,20 @@ Ask for `$o` or `$p` when missing.
 - No `TBD` in scope, criteria, or Done.
 - Paths to other spec files in headers (`Source:`, `Contract:`) are relative to the file's own folder (e.g. `../../auth-spec.md` from `tasks/todo/`), never absolute. Omit `Source:` when the source is the conversation. Repo paths in the start file are absolute.
 - Language: write the prose in the language of the spec or item, or of the user's messages when the source is the conversation, unless the user explicitly asks for another. The H1 title is always in English, because it becomes the commit message. Section labels, field names, `Status:` values and the words `Given`, `When`, `Then` stay in English, exactly as in the templates: the executors read them.
+
+## How many tasks
+Every extra task costs a fresh executor that reads the code again, one more validation and one more commit. A split has to be worth that.
+
+**From a conversation or an item**: one task for the whole work, by default. Split only when:
+- the user wants a part released, reviewed or reverted on its own, or a part changes something that already works for other users and is safer as its own commit (e.g. moving an existing area to a shared layout). That a part could ship alone is not enough;
+- the work crosses a boundary between two repos, or between a server and its client;
+- it is too big for one executor run: more than ~15 files to change, or more than ~15 Given/When/Then. Split into the fewest tasks that fit.
+
+Parts that change mostly the same files stay in one task, unless it is too big. Never leave a state between two tasks that the second one exists to clean up (e.g. a new menu next to the old one it replaces). Do not add criteria to fill a task: write the ones the work needs.
+
+**From a spec or another plan**: one task per slice. Split a slice when it is too big for one executor run: it touches more than ~5 files, needs more than ~5 Given/When/Then, spans two independent subsystems, or its title needs an "and". Also split a slice that holds parts that ship independently.
+
+**With `one=yes`**, from any source: exactly one task, whatever its size. When it is over the limits above, write it anyway and say so in the report. When the work changes more than one repo, write nothing and say why: a task belongs to one repo.
 
 ## Existing tasks
 Never overwrite or renumber a task file that is already in `$o`: it may be mid-run.
@@ -57,5 +71,6 @@ The H1 of a task is exactly `# [<p>-task-<NN>] <Title>`, brackets included: `exe
 
 Report:
 - each task ID and title, with its repo when there is more than one;
+- from a conversation or an item, when there is more than one task: the reason for each split, one line each, so the user can ask to join them before the run;
 - the decisions you made that the source did not settle, one line each, so the user can correct them before the run;
 - with a start file, the command to run in a new session: `/execute-tasks i=<start file>`. When the files or repos are outside the folder that session opens in, list the folders it needs access to (`/add-dir <folder>` in Claude Code).
