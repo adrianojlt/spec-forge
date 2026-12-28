@@ -1,6 +1,7 @@
 # [prefix-task-NN] [Task Title]
 
-Source: [relative path to the spec from this task file, e.g. ../../auth-spec.md - never absolute]
+Source: [relative path to the spec or item from this task file, e.g. ../../auth-spec.md - never absolute; omit when the source is a conversation]
+Contract: [relative path, e.g. ../../auth-contract.md - omit if the task uses none]
 Date: [date]
 Status: [Draft | Approved | Revise | Done | Blocked]
 Attempts: 0
@@ -16,7 +17,7 @@ Max attempts: 3
 - In: [what this task covers]
 - Not in: [what is explicitly excluded from this task]
 
-**Patterns to mirror:** [omit if the spec lists none]
+**Patterns to mirror:** [omit if there are none]
 - [Convention]: `[path/File#symbol]` - [what to mirror or avoid]
 
 **Acceptance criteria:**
@@ -29,7 +30,7 @@ Given [another context]
 When [action]
 Then [outcome]
 
-**Validate:** [omit if the spec lists none; run from the codebase root, judged by exit code]
+**Validate:** [omit if there are none; run from the root of the task's repo, judged by exit code]
 - `[command]` - [what it proves]
 
 **Manual checks:** [omit if none; for the user, never run by an agent and never blocking Done]

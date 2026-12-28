@@ -17,6 +17,7 @@ Implement one task file end to end: write the code in its scope, verify every ac
 ## Rules
 - Implement only `Scope notes: In`; nothing in `Not in`. If `$c/docs/principles.md` exists, its rules are binding.
 - Every task ID in `Depends on:` must already be in `tasks/done/`. If one is not, stop and report without implementing.
+- When the task has a `Contract:` header, read that file whole before coding. Its names and formats are binding. If the task cannot be done without changing it, do not diverge: record the task as `Blocked`, with the change it needs in the attempt report.
 - Follow the task's `Patterns to mirror`. Deviate only with a reason, recorded under `Notes` in the attempt report.
 - The language of the task file never decides the language of the code: identifiers, comments, test names and user-facing text follow the codebase, or English when it has none to follow, unless the task asks for another.
 - Verify each Given/When/Then and the Done condition against the result, running tests or commands where possible, starting with the task's `Validate` commands and the `Definition of Done` commands of `$c/docs/principles.md` when it has them. Evidence, not assertion. A failing Definition of Done command is a failed check like any criterion.
@@ -24,7 +25,7 @@ Implement one task file end to end: write the code in its scope, verify every ac
 - `Manual checks` are the user's: do not perform them, do not let them hold back `Done`, and never put one in `failed_checks`. Copy each to the attempt report as pending.
 
 ## Retry or first attempt
-Look in the sibling `tasks/feedback/` for this task's `<task-id>-attempt-<NN>.md`, `-validate-<NN>.md`, `-review-<NN>.md` and `-verify-<NN>.md`. A `floor:` line in `failed_checks` is fixed by doing the work the bar asked for, never by hiding the move. The latest is the highest `<NN>`; at equal `<NN>`, a validate, review or verify report is newer than the attempt report.
+Look in the sibling `tasks/feedback/` for this task's `<task-id>-attempt-<NN>.md`, `-validate-<NN>.md`, `-review-<NN>.md` and `-verify-<NN>.md`. A `scope:` line in `failed_checks` names work that is missing, outside the task, or different from the contract. A `floor:` line is fixed by doing the work the bar asked for, never by hiding the move. The latest is the highest `<NN>`; at equal `<NN>`, a validate, review or verify report is newer than the attempt report.
 - No report: first attempt, implement the full scope.
 - Latest has `result: Revise` or `verdict: FAIL`: retry. Fix only its `failed_checks`; do not re-touch what already passed. If `Attempts` already equals `Max attempts`, do no work: set `Status: Blocked`, make sure the file is in `tasks/todo/`, and report.
 - `$i` is in `tasks/done/` and this is not a retry: the task is already done. Report and stop.
@@ -33,6 +34,6 @@ Look in the sibling `tasks/feedback/` for this task's `<task-id>-attempt-<NN>.md
 1. Increment `Attempts:` in the task file. The new value is `<NN>`.
 2. Write `tasks/feedback/<task-id>-attempt-<NN>.md` following `template.md` (create the folder if absent; never overwrite an earlier report). Its `failed_checks` drives the next retry.
 3. All criteria and the Done condition pass: set `Status: Done` and move the file to `tasks/done/` (a retry that started there stays there).
-4. Anything fails: the file goes to (or stays in) `tasks/todo/` with `Status: Revise`, or `Status: Blocked` once `Attempts` reaches `Max attempts`. Report which criteria failed and why.
+4. Anything fails: the file goes to (or stays in) `tasks/todo/` with `Status: Revise`, or `Status: Blocked` once `Attempts` reaches `Max attempts` or when the contract has to change. Report which criteria failed and why.
 
 `Status:` is always one bare word (`Done`, `Revise` or `Blocked`). `execute-tasks` reads it to decide what happens next, so a qualifier such as "pending sign-off" goes in the attempt report, never after the status.

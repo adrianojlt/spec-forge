@@ -36,10 +36,10 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="470.0" y="167.0" text-anchor="middle" class="s">findings, verdict, questions, until ready</text>
 <rect x="270" y="244" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
 <text x="470.0" y="269.0" text-anchor="middle" class="m">features/&lt;slug&gt;/&lt;p&gt;-spec.md</text>
-<text x="470.0" y="287.0" text-anchor="middle" class="s">approved by you (gate 1)</text>
+<text x="470.0" y="287.0" text-anchor="middle" class="s">/orchestrate only, approved by you (gate 1)</text>
 <rect x="270" y="344" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
 <text x="470.0" y="369.0" text-anchor="middle" class="m">features/&lt;slug&gt;/tasks/todo/&lt;p&gt;-task-NN.md</text>
-<text x="470.0" y="387.0" text-anchor="middle" class="s">one task per vertical slice (gate 2)</text>
+<text x="470.0" y="387.0" text-anchor="middle" class="s">one per slice, plus a start file from /plan-tasks</text>
 <rect x="270" y="444" width="400" height="56" rx="8" class="file" stroke-width="1.5"/>
 <text x="470.0" y="469.0" text-anchor="middle" class="m">features/&lt;slug&gt;/tasks/done/</text>
 <text x="470.0" y="487.0" text-anchor="middle" class="s">code + one commit per task</text>
@@ -67,6 +67,15 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="130.0" y="149.0" text-anchor="middle" class="t">/grilling summary</text>
 <text x="130.0" y="167.0" text-anchor="middle" class="s">or any idea or draft</text>
 <path d="M130,180 L130,212 L468.0,212" class="e d" marker-end="url(#a)"/>
+<rect x="20" y="244" width="220" height="56" rx="8" class="skill" stroke-width="1.5"/>
+<text x="130.0" y="269.0" text-anchor="middle" class="t">/conversation</text>
+<text x="130.0" y="287.0" text-anchor="middle" class="s">or a ready item, without a spec</text>
+<path d="M130,300 L130,321 L468,321" class="e d" marker-end="url(#a)"/>
+<path d="M640,180 L640,224 L718,224" class="e" marker-end="url(#a)"/>
+<rect x="720" y="196" width="240" height="56" rx="8" class="skill" stroke-width="1.5"/>
+<text x="840.0" y="221.0" text-anchor="middle" class="t">/implement</text>
+<text x="840.0" y="239.0" text-anchor="middle" class="s">default: ready item to one commit</text>
+<g transform="translate(0,36)">
 <rect x="20" y="300" width="220" height="250" rx="8" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
 <text x="130" y="326" text-anchor="middle" class="t">Other project folders</text>
 <text x="36" y="362" text-anchor="start" class="m">overview/</text>
@@ -77,6 +86,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="36" y="475" text-anchor="start" class="s">reusable prompts</text>
 <text x="36" y="506" text-anchor="start" class="m">tasks/</text>
 <text x="36" y="523" text-anchor="start" class="s">standalone tasks</text>
+</g>
 </g>
 <rect x="20" y="729" width="14" height="14" rx="3" class="file" stroke-width="1.5"/>
 <text x="40" y="740" class="s">file on disk</text>

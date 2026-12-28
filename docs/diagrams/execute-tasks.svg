@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="360" viewBox="0 0 980 360" role="img" aria-label="execute-tasks: unattended loop over a range of task files">
-<title>execute-tasks: unattended loop over a range of task files</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="360" viewBox="0 0 980 360" role="img" aria-label="execute-tasks: unattended loop over a start file or a range of tasks">
+<title>execute-tasks: unattended loop over a start file or a range of tasks</title>
 <style>
 text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
 .t{font-size:14px;font-weight:600}
@@ -18,8 +18,8 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <rect x="0.5" y="0.5" width="979" height="359" rx="12" fill="#ffffff" stroke="#d0d7de"/>
 <rect x="20" y="70" width="170" height="74" rx="8" class="step" stroke-width="1.5"/>
 <text x="105.0" y="96.0" text-anchor="middle" class="t">Preflight</text>
-<text x="105.0" y="114.0" text-anchor="middle" class="s">clean tree, git identity,</text>
-<text x="105.0" y="130.0" text-anchor="middle" class="s">valid range</text>
+<text x="105.0" y="114.0" text-anchor="middle" class="s">git identity, clean tree</text>
+<text x="105.0" y="130.0" text-anchor="middle" class="s">(start file: baseline)</text>
 <path d="M190,107 L228,107" class="e" marker-end="url(#a)"/>
 <rect x="230" y="70" width="160" height="74" rx="8" class="step" stroke-width="1.5"/>
 <text x="310.0" y="96.0" text-anchor="middle" class="t">Next task NN</text>
@@ -44,7 +44,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="740" y="186" text-anchor="start" class="l">Done</text>
 <rect x="630" y="220" width="200" height="88" rx="8" class="skill" stroke-width="1.5"/>
 <text x="730.0" y="242.0" text-anchor="middle" class="t">Validate + checker</text>
-<text x="730.0" y="260.0" text-anchor="middle" class="s">floor scan of the diff</text>
+<text x="730.0" y="260.0" text-anchor="middle" class="s">floor (start file: + scope)</text>
 <text x="730.0" y="276.0" text-anchor="middle" class="s">Validate + DoD: exit 0</text>
 <text x="730.0" y="292.0" text-anchor="middle" class="s">optional: review, verify</text>
 <path d="M630,257 L562,257" class="e" marker-end="url(#a)"/>
@@ -61,11 +61,11 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <path d="M340,218 L340,146" class="e" marker-end="url(#a)"/>
 <text x="350" y="186" text-anchor="start" class="l">next</text>
 <path d="M250,144 L250,182 L95,182 L95,218" class="e" marker-end="url(#a)"/>
-<text x="172" y="174" text-anchor="middle" class="l">range done</text>
+<text x="172" y="174" text-anchor="middle" class="l">all done</text>
 <rect x="20" y="220" width="150" height="74" rx="8" class="step" stroke-width="1.5"/>
 <text x="95.0" y="246.0" text-anchor="middle" class="t">Final report</text>
-<text x="95.0" y="264.0" text-anchor="middle" class="s">one outcome</text>
-<text x="95.0" y="280.0" text-anchor="middle" class="s">per task</text>
+<text x="95.0" y="264.0" text-anchor="middle" class="s">one outcome per task</text>
+<text x="95.0" y="280.0" text-anchor="middle" class="s">start file: final checks</text>
 <rect x="20" y="325" width="14" height="14" rx="3" class="file" stroke-width="1.5"/>
 <text x="40" y="336" class="s">file on disk</text>
 <rect x="148" y="325" width="14" height="14" rx="3" class="skill" stroke-width="1.5"/>

@@ -101,6 +101,12 @@ Each app subfolder may have a `remote-tasks/` directory with `.md` task files.
 To run tasks for an app: `sf-scheduler remote --root ~/src/mine/ai-mine-specs --app <app-name>`
 If `sf-scheduler` is not on PATH, install it first: `pip install -e ~/src/mine/spec-forge/sf-scheduler`
 
+## Backlog Items
+When asked to commit and push work that implements a backlog item, after the push succeeds:
+- Set ✅ in the item's heading in the backlog, and `Status: ✅ Done` in its item file.
+- If the push fails, or part of the item is still missing, leave the status as is and say so.
+- Do not commit the specs repo.
+
 ## Specs Snapshot
 When asked to "commit specs", in `~/src/mine/ai-mine-specs/`, whatever the current directory:
 - Check the changed files for secrets or large binaries. If any, stop and ask.
