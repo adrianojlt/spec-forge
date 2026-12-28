@@ -21,16 +21,17 @@ ideas/         loose ideas for new projects, input of /incubate
     proposals-archive.md   full text of decided proposals
     items/     one file per refined item, written by /refine
   overview/    context files for the agents, html overviews for humans
-  features/    output of /orchestrate, one folder per feature
+  features/    output of /plan-tasks and /orchestrate, one folder per feature
     <slug>/
-      <p>-spec.md
+      <p>-spec.md       /orchestrate only
+      <p>-contract.md   /plan-tasks, when tasks share names or formats
       tasks/todo/  tasks/done/  tasks/feedback/
   prompts/     generic prompts, reused more than once
   tasks/       standalone tasks, not part of a feature
     todo/  done/
 ```
 
-The skills never commit the specs repo. Say "commit specs" to the agent, from any directory, to commit and push everything in it as `snapshot <date>` (rule in `rules/global.md`, see [INSTALL.md](INSTALL.md#global-rules-install); the repo path is set there).
+The skills never commit the specs repo. Asking the agent to commit and push the work of a backlog item also marks the item ✅ in the backlog and in its item file. Say "commit specs" to the agent, from any directory, to commit and push everything in it as `snapshot <date>` (both rules in `rules/global.md`, see [INSTALL.md](INSTALL.md#global-rules-install); the repo path is set there).
 
 ## The workflow
 
@@ -39,10 +40,16 @@ The skills never commit the specs repo. Say "commit specs" to the agent, from an
 1. [`/incubate`](#1-incubate-a-new-project) (new projects only) refines a loose idea into a project brief and one seeded backlog per part.
 2. [`/refine`](#2-refine-the-backlog) explores backlog items while you are away and asks its questions in a file. [`/scout`](#feed-the-backlog-scout) (optional) proposes new items for you to accept or reject.
 3. [`/grilling`](#3-stress-test-an-idea) (optional) stress-tests an idea that is not in the backlog.
-4. [`/implement`](#one-go-implement) turns a ready item into one commit. [`/orchestrate`](#4-build-a-feature) turns a bigger one, or an idea, into a spec, task files and one commit per task.
+4. [`/implement`](#one-go-implement) turns a ready item into one commit. For something bigger, [`/plan-tasks`](#from-a-conversation-plan-tasks) turns a conversation or an item into task files, and `/execute-tasks` runs them with one commit per task. [`/orchestrate`](#with-a-spec-orchestrate) does the same with an interview and a spec first.
 5. [`/graduate`](#5-after-the-feature) retires the feature folder once it ships.
 
 Every step is also a skill you can run by hand.
+
+### Language
+
+The skills that write specs follow the language you write in: an idea in Portuguese gets Portuguese findings, questions, spec and tasks; an idea in English gets English. Each backlog item is judged on its own, and a file that already exists keeps its language. Text too short or mixed to tell gets English. `/scout` has no text of yours to follow, so it uses the language of `## Notes` in `proposals.md`, or English when it is empty.
+
+Headings, field names and keywords (`Status:`, `rec`, `yes`) always stay in English, because the skills read them; so do task titles, which become commit messages. Code follows the codebase, not the spec. To override, say it when you run the skill: `/refine i=... id=MODB-3, write it in English`.
 
 ## 1. Incubate a new project
 
@@ -107,7 +114,7 @@ Implement more than one source, so playback survives when vidsrc is down.
 
 **Next round.** Answer in the item files, then type `next` in the same session: refine runs again with the same arguments. Only the exact word `next` starts a run. With `id=all`, refine picks up every 📋 item and every ❓ item you answered, and skips the rest.
 
-**Route.** `/orchestrate` when the change adds a module, a dependency, contract or schema, touches security or a public API, or spans more than ~5 files. Otherwise `one go`: `/implement` works straight from the item file. For a 🟢 item the report gives the `/implement` or the `/orchestrate` command.
+**Route.** `one go` by default: `/implement` works straight from the item file. `/orchestrate` only when the change has several parts worth delivering and reviewing separately, or is too big for one session. For a 🟢 item the report gives the command. An item that changes more than one repo goes through `/plan-tasks`: `/implement` and `/orchestrate` commit in one repo only.
 
 **Auto.** `auto=yes` answers every question with its recommendation (`rec (auto)` in Decisions), loops the rounds in one run and confirms the Understanding as `yes (auto)`, so items reach 🟢 without you. It stops and leaves the item ❓ on a drop question, on the step-back question, or after 5 rounds. Add `mode=1` (one go, with `/implement`) or `mode=2` (`/orchestrate ... auto=yes` into `features/<slug>/` next to the backlog folder) to implement too, whatever `Route:` says. `auto=yes` needs `id`; `mode` needs `auto=yes`, and also stops on a security, public-API, deployment or CI touch. The item ends 🚧, also on a failure, which stays uncommitted; you review and set ✅. Never pushes.
 
@@ -174,7 +181,7 @@ Read-only on the codebase: it runs the project's own test and build commands, ne
 
 ## 3. Stress-test an idea
 
-`/grilling` is a live interview, the synchronous version of `/refine`. One question at a time, each with a recommended answer and a confidence number; facts come from the code, decisions are yours. It stops when it can predict your next three answers, restates the understanding (outcome, user, why now, success, constraint, out of scope) and waits for an explicit yes ("sounds good" is not one). It starts nothing itself.
+`/grilling` is a live interview, the synchronous version of `/refine`. One question at a time, each with a recommended answer and a confidence number; facts come from the code, decisions are yours. It stops when it can predict your next three answers, restates the understanding (outcome, user, why now, success, constraint, out of scope, decisions) and waits for an explicit yes ("sounds good" is not one). It starts nothing itself.
 
 ![grilling flow](docs/diagrams/grilling.svg)
 
@@ -185,6 +192,26 @@ Nothing is written unless you pass `o=`. A saved summary is a valid `/orchestrat
 ```
 
 ## 4. Build a feature
+
+### From a conversation: /plan-tasks
+
+Discuss the idea, turn it into tasks in the same session, then run them in a new one:
+
+```
+/conversation d=03                                             # discuss; nothing is written
+/plan-tasks o=MoDb/features/user-info/ p=user-info             # same session: tasks, start file, contract
+/clear
+/execute-tasks i=MoDb/features/user-info/tasks/todo/user-info-start.md
+```
+
+`/plan-tasks` reads the conversation itself, so there is nothing to save first. It also takes a 🟢 item (`i=`). It writes one file per task, plus:
+
+- **Start file** (`<p>-start.md`), the only one you run: the order with the repo of each task, the decisions already made, the limits of the run, the final checks, and your steps afterwards (e.g. what to push first).
+- **Contract** (`<p>-contract.md`), only when tasks share names or formats, such as an API between a server and an app.
+
+It ends by listing the decisions it made that you had not settled, so you can correct them before the run. Running it again for the same feature, once the earlier tasks are done, continues the numbering with a new start file.
+
+### With a spec: /orchestrate
 
 `/orchestrate` takes an idea to committed code with two human gates: approve the spec, then confirm the task list and run options. With `auto=yes` (needs `i` and `o`) it asks nothing: interview gaps take its recommended answers, marked `(auto)` in the spec's Decisions, and both gates pass with the defaults. `/refine ... mode=2` calls it this way.
 
@@ -209,27 +236,29 @@ Nothing is written unless you pass `o=`. A saved summary is a valid `/orchestrat
 
 ### Execution: /execute-tasks
 
-Runs a contiguous range of task files unattended. Each task goes to a fresh executor subagent; the run then checks the result itself, so nothing is committed on the executor's word: a floor check of the diff (tests skipped, deleted or emptied, new suppression comments, stubs, loosened config fail the task), then the task's `Validate` and the DoD commands, judged by exit code. Optional review and verify run in a separate checker subagent. Each passing task gets one local commit.
+Runs task files unattended, one after the other: from a start file, or as a range of numbers. Each task goes to a fresh executor subagent; the run then checks the result itself, so nothing is committed on the executor's word: a floor check of the diff (tests skipped, deleted or emptied, new suppression comments, stubs, loosened config fail the task), then the task's `Validate` and the DoD commands, judged by exit code. Optional review and verify run in a separate checker subagent. Each passing task gets one local commit.
 
 ![execute-tasks loop](docs/diagrams/execute-tasks.svg)
 
 ```
+/execute-tasks i=features/auth/tasks/todo/auth-start.md
 /execute-tasks i=features/auth/tasks/todo/auth-task-01.md to=5 p=[auth]
 /execute-tasks i=features/auth/tasks/todo/auth-task-01.md to=5 e=tdd r=yes v=yes c=/path/to/repo
 ```
 
 | Arg | Meaning |
 |-----|---------|
-| `i` | first task file of the range, in `tasks/todo/` |
-| `to` | last task number, inclusive (a number, not a count) |
+| `i` | the start file, or the first task file of a range, in `tasks/todo/` |
+| `to` | range only: last task number, inclusive (a number, not a count) |
 | `e` | `e=tdd` uses `tdd` as executor (default `task-execute`) |
 | `r` / `v` | `yes` runs `task-review` / `task-verify` after each task (default off) |
-| `c` | codebase root: where code is written, commands run and commits are made (default: current directory) |
+| `c` | range only: codebase root, where code is written, commands run and commits are made (default: current directory). A start file names the repo of each task |
 | `p` | commit prefix, prepended verbatim plus one space |
 
 - **Commits:** message is the task title (`# [auth-task-03] Add token expiry check` gives `[auth] Add token expiry check` with `p=[auth]`). No push, no branch, no PR.
-- **Preflight** refuses a dirty tree (each commit runs `git add -A`), unset git identity, or an inverted range.
-- **Halt** on the first blocked task, leaving the working tree as is. Rerunning the same range skips done tasks.
+- **Preflight** of a range refuses a dirty tree (each commit runs `git add -A`), unset git identity, or an inverted range.
+- **Start file runs** can span several repos and accept your uncommitted changes: they are recorded at the start (`tasks/feedback/<start>-baseline.md`), never staged, and the run halts if a task touches one of those files. Each task's diff is also checked against its scope and the contract. At the end the start file moves to `tasks/done/` and the report gives your next steps.
+- **Halt** on the first blocked task, leaving the working tree as is. Run the same command again to continue: done tasks are skipped. A range needs the tree cleaned first; a start file does not, but asks whose the new uncommitted changes are.
 
 **Task state lives in files.** Each task has `Status:` (`Draft | Approved | Revise | Done | Blocked`), `Attempts:` and `Max attempts:`; the folder (`todo/` or `done/`) also signals state. The executor, the `Validate` run, `task-review` and `task-verify` each write a report per attempt to `tasks/feedback/` (`<task-id>-attempt-NN.md`, `-validate-NN.md`, `-review-NN.md`, `-verify-NN.md`) with a `verdict` and `failed_checks`. A retry fixes only the `failed_checks` of the latest failing report.
 
@@ -238,7 +267,7 @@ Runs a contiguous range of task files unattended. Each task goes to a fresh exec
 Every stage of `/orchestrate` is its own skill:
 
 ```
-/plan-tasks  i=features/auth/auth-spec.md o=features/auth/tasks/todo/ p=auth
+/plan-tasks  i=features/auth/auth-spec.md o=features/auth/ p=auth
 /task-execute i=features/auth/tasks/todo/auth-task-01.md     # implement, verify, move to done/
 /tdd          i=features/auth/tasks/todo/auth-task-01.md     # same, test-first
 /task-review  i=features/auth/tasks/done/auth-task-01.md     # read-only review report
@@ -265,15 +294,15 @@ Every stage of `/orchestrate` is its own skill:
 | `implement` | one 🟢 item file -> one commit, on the current branch, a new branch or a worktree |
 | `grilling` | idea, plan or decision -> confirmed understanding (file only with `o=`) |
 | `orchestrate` | idea, draft, item or summary -> spec, tasks, committed code |
-| `plan-tasks` | approved spec -> `tasks/todo/<p>-task-NN.md` |
-| `execute-tasks` | first task file + last task number -> one commit per task |
+| `plan-tasks` | conversation or 🟢 item -> task files, start file, contract; approved spec -> task files |
+| `execute-tasks` | start file, or first task file + last task number -> one commit per task |
 | `task-execute` / `tdd` | one task file -> code (`tdd`: tests first), task moved to `tasks/done/` |
 | `task-review` / `task-verify` | one task file -> review / Given/When/Then pass-fail report (read-only) |
 | `pr` | branch commits (+ `tasks/feedback/`) -> PR body (model-invoked) |
 | `graduate` | shipped feature dir + prefix -> `<p>-decision.md` (+ `.html` with `h=yes`), rest to `archive/` |
 | `handoff` | session state -> resumable `sessions/<name>.md` |
 | `project-principles` | project rules -> `docs/principles.md` in the code repo (`c=`): binding rules + DoD commands every task must pass |
-| `conversation` | read-only Q&A -> on "save" `<o>.md` + `<o>-qa.md`, "save html" adds `<o>.html` |
+| `conversation` | read-only Q&A -> `/plan-tasks` when you ask for the plan; on "save" `<o>.md` + `<o>-qa.md`, "save html" adds `<o>.html` |
 | `improve-codebase-architecture` | current directory -> `architecture-report.md` (shallow modules, scattered concepts, tight coupling) |
 | `detail-level` | `d=01`-`05` (no `d`: `01`) -> shorter chat answers; `more detail` expands one answer, `d=5` is off |
 | `teach` | topic -> stateful learning workspace (lessons, learning records, references) |
@@ -288,7 +317,7 @@ Every stage of `/orchestrate` is its own skill:
 |-----|-----------|---------|
 | `i` | input file (incubate: an idea text file to import) | incubate, refine, scout, implement, grilling, orchestrate, plan-tasks, task-execute, tdd, task-review, task-verify, execute-tasks, conversation |
 | `o` | output file or directory | all writing skills |
-| `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, scout, implement, orchestrate, execute-tasks, task-execute, tdd, task-review, task-verify |
+| `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, scout, implement, orchestrate, plan-tasks, execute-tasks, task-execute, tdd, task-review, task-verify |
 | `p` | prefix (filenames, task IDs) or commit prefix | orchestrate, plan-tasks, graduate, execute-tasks |
 | `e` | executor (`e=tdd`) | execute-tasks |
 | `to` | last task number, inclusive | execute-tasks |

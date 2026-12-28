@@ -16,7 +16,7 @@ A read-only Q&A session about the codebase or a design problem. On request, save
 - `$d` - answer detail level `01`-`05` (`d=1` = `d=01`), default `05`. Named values are invalid. An invalid value warns once (`Unknown detail level 'd=9'. Falling back to 05 normal.`) and never aborts.
 
 ## Session rules
-- Read-only: read, search, and read-only shell commands. No edits, no file writes, no implementation, no running tests.
+- Read-only: read, search, and read-only shell commands. No edits, no file writes, no implementation, no running tests. The only exceptions are Save and Plan.
 - Cite `file:line` when referencing code, at every detail level.
 
 ## Detail levels
@@ -33,6 +33,9 @@ A read-only Q&A session about the codebase or a design problem. On request, save
 - The level applies to answers, procedural messages (wording only, never dropping an option), and saved files. `Files Explored`, `Key findings` and `Open questions` keep every entry at every level; `Overview` scales from 1 paragraph (`01`) to 2-5 (`05`).
 - Each round keeps the level it was answered at. Rounds loaded from `$i` are written back verbatim.
 - Load precedence: explicit `d=` > `Detail:` line in `$i` > `05`.
+
+## Plan
+When the user runs `/plan-tasks` or asks for the plan or the task files, read and follow `plan-tasks/SKILL.md` with this conversation as the source. It needs no save before it. It writes task files only: the implementation runs later, in a new session, with `/execute-tasks`.
 
 ## Save
 Only when the user says so ("save", "write it", "done"). "save html" or similar also asks for HTML.

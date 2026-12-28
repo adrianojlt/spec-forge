@@ -59,6 +59,7 @@ Compare two salary offers net of taxes.
 - Facts come from `$c` and the web, each finding citing a path (`file:line` for code) or a URL; decisions are the user's. Never ask what `$c` or the web can answer, never answer your own question.
 - Status transitions owned by incubate: 📋 -> ❓, ❓ -> ❓, ❓ -> ✅ only in the run that folds the user's yes to the confirm question and scaffolds the project, and ❓ -> ❌ only when the user answered yes to a drop question.
 - Paths in file headers and links are relative to the file's own folder, never absolute. Repo paths of parts are written as the user writes them (e.g. `~/src/mine/shoplist-app`), or `tbd` while the user does not know yet; a `tbd` repo never blocks the stop test or the scaffold.
+- Language: as `refine/SKILL.md`, Language, from the idea's title and description. The brief, the part backlogs and the first item files use the language of the idea's item file; their headings, field names and labels stay in English.
 
 ## Procedure
 

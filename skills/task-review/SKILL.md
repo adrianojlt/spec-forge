@@ -17,7 +17,7 @@ Review the code an executor (`task-execute` or `tdd`) produced for one task, and
 ## Rules
 - Read-only: never edit source, never move the task file, never change its `Status:`.
 - Review only this task's changes: the uncommitted diff when run inside `execute-tasks`, otherwise the diff since the task started, or the files its scope names when there is no git.
-- Cover five dimensions: code quality, security, performance, spec compliance (against `Scope notes` and every Given/When/Then), and test quality. Mark a dimension N/A with a reason rather than skipping it.
+- Cover five dimensions: code quality, security, performance, spec compliance (against `Scope notes`, every Given/When/Then, and the file in the `Contract:` header when there is one), and test quality. Mark a dimension N/A with a reason rather than skipping it.
 - For code quality, use `coding-principles/SKILL.md` plus the matching `<language>-coding-standards/SKILL.md` when one exists; where they conflict, the language skill wins. Also check the change follows the task's `Patterns to mirror`; a deviation without a reason in the attempt report is at least a warning.
 - Every finding has a severity, `file:line`, the issue, and a concrete fix. Skip what the project's formatter or linter already handles. Do not invent requirements beyond the task file.
 - Before reporting a finding, check it against the callers, guards and tests that reach the changed code, and drop it if they rule it out. Zero findings is a valid result; never pad the report.

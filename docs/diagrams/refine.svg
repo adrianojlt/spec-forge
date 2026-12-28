@@ -32,7 +32,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="804" y="44" text-anchor="middle" class="l">ready</text>
 <rect x="850" y="20" width="140" height="64" rx="8" class="skill" stroke-width="1.5"/>
 <text x="920.0" y="47.0" text-anchor="middle" class="m">/orchestrate</text>
-<text x="920.0" y="65.0" text-anchor="middle" class="s">many files or modules</text>
+<text x="920.0" y="65.0" text-anchor="middle" class="s">several separate parts</text>
 <path d="M760,92 L800,92 L800,132 L848,132" class="e" marker-end="url(#a)"/>
 <text x="824" y="124" text-anchor="middle" class="l">ready</text>
 <rect x="850" y="100" width="140" height="64" rx="8" class="skill" stroke-width="1.5"/>

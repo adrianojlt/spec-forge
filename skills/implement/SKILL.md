@@ -48,6 +48,7 @@ Sets `<work>`, the folder where the code is written. `/refine ... mode=2` uses t
 A fresh subagent, with the prompt `implement <absolute path of $i> (Findings, Decisions, Understanding)`, `<work>` as working directory, and these limits:
 - no git writes of any kind, nothing outside `<work>`, nothing outside what the item needs; `<work>/docs/principles.md`, when it exists, is binding;
 - `file:line` in Findings may have moved since they were written: check them before relying on them;
+- the language of the item file never decides the language of the code: identifiers, comments, test names and user-facing text follow the codebase, or English when it has none to follow, unless the item asks for another;
 - never lower the bar to get to green (the moves listed in `execute-tasks/SKILL.md`, Floor);
 - run the commands of step 4 before returning, and fix what fails;
 - in a worktree, install dependencies with the project's own documented command when a command needs them. Never copy ignored files from `$c`; if one is missing and the work cannot go on, return `failed` and name it.

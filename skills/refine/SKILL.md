@@ -72,6 +72,14 @@ Implement more than one source, so playback survives when vidsrc is down.
 - Status transitions owned by refine: 📋 -> ❓, ❓ -> ❓, ❓ -> 🟢 only when the user answered yes to the confirm question (or `yes (auto)` in auto mode), ❓ -> ❌ only when the user answered yes to a drop question, and 🟢 -> 🚧 only after Implement ran. ✅ belongs to the user.
 - Paths in item file headers are relative to the item file's own folder, never absolute.
 
+## Language
+- Write the prose of the item file (findings, verdict, questions, options, decisions, Understanding) in the language of the item's title and description in the backlog. When that is ambiguous or too short to tell, use English.
+- An item file that already has findings keeps its language. The user's answers and notes never change it.
+- An explicit request from the user ("write it in English") wins over both. Pass it on to every subagent and delegated skill.
+- Always in English, exactly as written here and in `template.md`, because the skills read them: section headings, field names and their fixed values, labels (`Context:`, `Answer:`, `Recommended:`, `Outcome:`), and keywords (`rec`, `yes`, `auto`). The fixed questions, such as the confirm question, are prose: translate them, but keep the keywords inside them.
+- A plain yes or no in the file's language (`sim`, `não`) counts as `yes` or `no`.
+- Never translate the user's text, quotes, code, commands or paths.
+
 ## Procedure (refine)
 
 ### 1. Select
@@ -99,7 +107,7 @@ For each item:
    **Fold notes.** Each entry in `## Notes` is the user's fact or decision. Check a fact against `$c` and correct `## Findings`; if the code contradicts it, keep the note and add a question showing both. Move each note to `## Decisions` as `Note (round <r>): <text>`, then leave `## Notes` empty. A note that contradicts an earlier decision is not resolved by refine: open a question with both as options.
 3. **Explore** `$c` for what the item touches. Write `## Findings` as facts with `file:line`. For a bug: the path from symptom to cause, and the root cause or ranked hypotheses with the evidence for each.
 4. **Size** with the tier table in `orchestrate/SKILL.md` step 0 (trivial, small, standard). Write it to `Tier:` with the signal that set it.
-   **Route.** `/orchestrate` when the change adds a module or package, adds a dependency, contract or schema, touches security or a public API (as listed in `orchestrate/SKILL.md` step 0), or spans more than ~5 files. Otherwise `one go`: `/implement` does it straight from the item file, without spec or task files. Write it to `Route:` with the signal that set it, and append `(provisional)` while the item has open questions.
+   **Route.** `one go` by default, also at tier standard: `/implement` does it straight from the item file, without spec or task files. `/orchestrate` only when the change has several parts that are worth delivering and reviewing separately, or is too big for one implementation session. The number of files, a new dependency, contract or schema, or a security touch is not a reason by itself. Write it to `Route:` with the signal that set it, and append `(provisional)` while the item has open questions.
 5. **Verdict.** Worth doing, not worth it, or trivial (make the change directly, skip `orchestrate`). One paragraph, with the reason. If not worth it, add a drop question with that as the recommended answer.
 6. **Questions.** Write the decisions the item still needs, most decisive first, at most 5 per round. Only questions that are independent of every open question; one whose answer depends on another waits for the next round. Each question has context (why it matters), 2-4 options with exactly one marked `(Recommended: <reason>)`, and an empty `Answer:` line. When options do not fit, ask open and still give a recommended answer.
 7. **Stop test.** Passes when there are no open questions and you can predict the user's reaction to the next three questions you would ask. Then write `## Understanding` (Outcome, User, Why now, Success, Constraint, Out of scope; Out of scope is mandatory) from the backlog description and Decisions only. It must stand alone: `orchestrate` reads the item file, not the backlog. Then add the confirm question as the only open question: `Is the Understanding right?`, context `yes marks the item ready; anything else is a correction`, no options and no recommended answer (`rec` does not apply). The item is ready only after a `yes` (step 2).
@@ -125,7 +133,8 @@ Fix and Order write only what is off: a tidy backlog with nothing to process or 
 ### 4. Report
 One line per processed item: ID, new status, tier, route, number of open questions (`confirm` when the only one is the confirm question, `floor` when a step-back question was added). Then the skipped items and why (waiting answers, not eligible, not found, repeated ID), and the IDs archived by this run. Then what Fix and Order changed, one line each: an ID change as `<old ID> -> <new ID> <title>`, saying which of the two items was processed when `$id` named the old one, and adding, for an item with a `Proposed by scout` line, that `proposals.md` still shows the old ID; the sections sorted; the new `Next id:`. Then the problems found and not fixed, with what the user has to do. Without `$id`, then list the eligible items (ID and title, saying which ❓ have answers waiting to be folded) and end with the command that processes them, ready to paste: `/refine i=<i> id=all c=<codebase>`, with `$c` when it was given; with no eligible items, say so instead. Next step for 🟢 items, by route:
 - one go: `/implement i=<item file> c=<codebase>`, with `$c` when it was given; add `branch=new` or `branch=worktree` to keep it off the current branch.
-- /orchestrate: `/orchestrate i=<item file> o=features/<slug>/ p=<prefix>`.
+- /orchestrate: `/orchestrate i=<item file> o=features/<slug>/ p=<prefix>`. Without a spec: `/plan-tasks` with the same arguments, then `/execute-tasks` on the start file it writes.
+- An item that changes more than one repository, whatever its route: the `/plan-tasks` command above, because `/implement` and `/orchestrate` commit in one repository only.
 
 When at least one processed item is still ❓, end the report with: `Answer in the item files, then type next here to run the next round with the same arguments.`
 
