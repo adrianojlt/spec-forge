@@ -1,6 +1,6 @@
 ---
 name: execute-tasks
-description: Run task files unattended, from a start file or a single task file written by plan-tasks, or as a contiguous range. Each task goes to a fresh subagent, and each completed task gets one commit titled after the task.
+description: Run task files unattended, from a start file or a single task file written by plan-tasks, or as a contiguous range. With several tasks each one goes to a fresh subagent; a single task is implemented by the main agent and checked by a fresh subagent. Each completed task gets one commit titled after the task.
 argument-hint: "i=<start.md> | i=<single task.md> | i=<first task.md> to=<last task number> [e=tdd] [r=yes] [v=yes] [c=<codebase>] [p=<commit prefix>]"
 disable-model-invocation: true
 ---
@@ -8,14 +8,14 @@ disable-model-invocation: true
 # execute-tasks
 
 ## Purpose
-Drive a set of task files from `tasks/todo/` to `tasks/done/` with nobody watching. This skill writes no code and edits no task file: the executor (`task-execute`, or `tdd` with `e=tdd`) implements and owns every task state transition, and `task-review` / `task-verify` are optional gates. What this skill adds is the order, subagent isolation, its own validate step (a floor check of the diff, then each task's `Validate` and the project's Definition of Done commands), one commit per task, and stopping conditions.
+Drive a set of task files from `tasks/todo/` to `tasks/done/` with nobody watching. The code and every task state transition belong to the executor (`task-execute`, or `tdd` with `e=tdd`), which runs in a subagent, or in the main agent when the run has one task (see One-task run); `task-review` / `task-verify` are optional gates. What this skill adds is the order, subagent isolation, its own validate step (a floor check of the diff, then each task's `Validate` and the project's Definition of Done commands), one commit per task, and stopping conditions.
 
 Three ways to say what to run:
 - **Start run**: `$i` is a start file written by `plan-tasks` (its name ends in `-start.md`). It lists the tasks and the repo of each.
 - **Single run**: `$i` is a task file with a `Repo:` header (written by `plan-tasks` with `one=yes`), and there is no `$to`.
 - **Range run**: `$i` is the first task and `$to` the last number, all in one repo.
 
-Everything below applies to all three. What changes in a start run or a single run is in its own section.
+Everything below applies to all three. What changes in a start run, a single run or a one-task run is in its own section.
 
 ## Inputs
 - `$i` - the start file, the single task file, or the first task file of the range, all in `tasks/todo/` (e.g. `features/auth/tasks/todo/auth-task-01.md`). The start number of a range comes from the `-task-NN` suffix.
@@ -31,7 +31,7 @@ Everything below applies to all three. What changes in a start run or a single r
 - Locate tasks by matching `*-task-<NN>.md` on the filesystem in `tasks/todo/` and `tasks/done/`, never by building a filename.
 - Never push, branch, or open a PR. Commits are local.
 - Every git command of this skill (preflight, `add`, `commit`) runs in `$c` and nowhere else. Task and feedback files kept outside `$c` (a separate specs repo) are never committed by this skill.
-- Never edit a task file. The start file is not one: this skill closes it (see Start run).
+- Never edit a task file, except as the executor of a one-task run. The start file is not one: this skill closes it (see Start run).
 - Never ask the user anything once the run has started.
 
 ## Preflight
@@ -47,10 +47,21 @@ Each attempt uses up to two **fresh subagents**, never reused and never sharing 
 - **Executor**: read and follow `task-execute/SKILL.md` (or `tdd/SKILL.md` with `e=tdd`) with `i=<task file>`, and `c=` when supplied.
 - **Checker**: only when the executor left the task `Done` in `tasks/done/`, Validate (below) passed, and a gate is enabled. Runs `task-review/SKILL.md` (if `$r`) then `task-verify/SKILL.md` (if `$v`), each with `c=` when supplied. Read-only; it writes its reports and nothing else.
 
-This keeps task five out of the context of tasks one to four, and keeps any agent from grading its own work. Tell every subagent explicitly: no git writes of any kind (commit, add, push, stash, branch, tag); no work outside the task's `Scope notes: In`; no touching other tasks' files.
+This keeps task five out of the context of tasks one to four, and keeps any agent from grading its own work. A run with one task splits the work differently: see One-task run. Tell every subagent explicitly: no git writes of any kind (commit, add, push, stash, branch, tag); no work outside the task's `Scope notes: In`; no touching other tasks' files.
+
+## One-task run
+A run has one task when its start file has one row, it is a single run, or the range starts and ends at the same number. What counts is the tasks the run names, not how many are still pending. A run driven by another skill (`orchestrate`) is never a one-task run: its main agent carries the context of the earlier steps.
+
+There are no other tasks to keep out of the context, so you, the main agent, are the executor, and a fresh subagent judges what you wrote. Everything else in this skill stays the same. For each attempt:
+1. **Implement**: follow the executor skill yourself, with the same inputs and under the same limits a subagent would get: no git writes before the commit, nothing outside `Scope notes: In`.
+2. **Commands**: when the task is `Done` in `tasks/done/`, run the commands of Validate.
+3. **Checker**: one fresh, read-only subagent, also when a command failed. It does the Floor and, in a start run or a single run, the Scope check. When it finds no hit and every command passed, it also runs the enabled gates. Give it the task file, `$c`, the contract and the baseline when there are any, the path of this skill, whether every command passed, and which gates are enabled. Never give it your account of the work or your reasons for a choice.
+4. **Report**: write the validate report. Copy each hit of the checker as it came: never drop, soften or dispute one. A checker that returns no clear floor or scope result failed: halt.
+
+On a retry you fix the `failed_checks` yourself, from the report, and the checker is a new subagent each time.
 
 ## Validate
-When the executor left the task `Done` in `tasks/done/`, validate it yourself, not in a subagent, from `$c`. This is the one check of the run that no executor's word decides.
+When the executor left the task `Done` in `tasks/done/`, validate it yourself, not in a subagent, from `$c` (in a one-task run the checker does the floor and the scope check). This is the one check of the run that no executor's word decides.
 1. **Floor**: scan the task's diff for moves that lower the bar (see Floor).
 2. **Commands**: the task's `Validate` commands, then the `Definition of Done` commands of `$c/docs/principles.md` when it has them. Run each exactly as written, in the order listed. Only the exit codes count: 0 passes, anything else fails. A command that does not end by itself (a dev server, a watcher) is stopped and counts as failed.
 
@@ -85,7 +96,7 @@ For each number from start to `$to`:
 - **In `tasks/done/`**: skipped-already-done, no commit. Exception: if its latest validate, review or verify report is `verdict: FAIL` (an earlier run stopped mid-retry), run it like a todo task.
 - **In `tasks/todo/`**: run it, then branch on disk state:
   - success: committed, next number;
-  - `Done` but Validate or a gate `FAIL`, or `Status: Revise`: retry with a brand-new executor subagent. The executor reads the latest failing report, fixes only its `failed_checks`, and sets `Blocked` itself once `Max attempts` is used up;
+  - `Done` but Validate or a gate `FAIL`, or `Status: Revise`: retry with a brand-new executor subagent (in a one-task run, yourself). The executor reads the latest failing report, fixes only its `failed_checks`, and sets `Blocked` itself once `Max attempts` is used up;
   - `Status: Blocked`: halt.
 
 **Halt** stops the whole run at that task; later tasks usually build on it. Leave the working tree exactly as it is (no stash, revert, or commit) so the user can see what the failed attempt produced. Because the preflight of a range needs a clean tree, rerunning it is refused until the user deals with that work. This is deliberate: the failed task is never buried in the next task's commit.
@@ -97,7 +108,7 @@ The start file replaces `$to` and `$c`; refuse the run when either is given. Rea
 
 **Order.** The rows of the table, top to bottom, instead of a number range. Control flow is the same for each row. Preflight steps 1 and 2 become: `$i` exists in `tasks/todo/`, and every row of the table names a file that is in `tasks/todo/` or `tasks/done/` and a repo that exists.
 
-**Subagents.** Tell each one, on top of the usual: the `Decisions` and `Limits` of the start file, word for word; to read the `AGENTS.md` or `CLAUDE.md` of `$c`, because the session may have been opened in another folder; and the paths in the baseline of `$c`, which are the user's own changes and must not be touched. `Limits` bind this skill too.
+**Subagents.** Tell each one, and follow yourself in a one-task run, on top of the usual: the `Decisions` and `Limits` of the start file, word for word; to read the `AGENTS.md` or `CLAUDE.md` of `$c`, because the session may have been opened in another folder; and the paths in the baseline of `$c`, which are the user's own changes and must not be touched. `Limits` bind this skill too.
 
 **The user's own changes are allowed.** Preflight step 5 becomes this, for every repo of the table:
 1. Write `tasks/feedback/<start file name without .md>-baseline.md` with, per repo: the branch, the `HEAD` commit, and each path of `git status --porcelain -uall` with its `git hash-object` (or `deleted`). Leave out paths inside `<feature>`.

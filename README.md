@@ -238,7 +238,9 @@ It ends by listing the decisions it made that you had not settled, so you can co
 
 ### Execution: /execute-tasks
 
-Runs task files unattended, one after the other: from a start file, a single task file written with `one=yes`, or as a range of numbers. Each task goes to a fresh executor subagent; the run then checks the result itself, so nothing is committed on the executor's word: a floor check of the diff (tests skipped, deleted or emptied, new suppression comments, stubs, loosened config fail the task), then the task's `Validate` and the DoD commands, judged by exit code. Optional review and verify run in a separate checker subagent. Each passing task gets one local commit.
+Runs task files unattended, one after the other: from a start file, a single task file written with `one=yes`, or as a range of numbers. With several tasks, each goes to a fresh executor subagent; the run then checks the result itself, so nothing is committed on the executor's word: a floor check of the diff (tests skipped, deleted or emptied, new suppression comments, stubs, loosened config fail the task), then the task's `Validate` and the DoD commands, judged by exit code. Optional review and verify run in a separate checker subagent. Each passing task gets one local commit.
+
+With one task, the main agent implements it, so you can follow and correct it as it goes, and a fresh read-only subagent does the floor and scope checks and the optional review and verify. Start it in a new session (`/clear`), since the main agent keeps whatever context it already has. `/orchestrate` always uses an executor subagent.
 
 ![execute-tasks loop](docs/diagrams/execute-tasks.svg)
 

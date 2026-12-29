@@ -27,14 +27,14 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f232
 <text x="310.0" y="130.0" text-anchor="middle" class="s">or already done</text>
 <path d="M390,107 L428,107" class="e" marker-end="url(#a)"/>
 <rect x="430" y="70" width="200" height="74" rx="8" class="skill" stroke-width="1.5"/>
-<text x="530.0" y="96.0" text-anchor="middle" class="t">Executor subagent</text>
-<text x="530.0" y="114.0" text-anchor="middle" class="s">fresh: task-execute or tdd</text>
+<text x="530.0" y="96.0" text-anchor="middle" class="t">Executor</text>
+<text x="530.0" y="114.0" text-anchor="middle" class="s">fresh subagent (1 task: main)</text>
 <text x="530.0" y="130.0" text-anchor="middle" class="s">writes attempt-NN report</text>
 <path d="M630,107 L668,107" class="e" marker-end="url(#a)"/>
 <polygon points="670,107 730,67 790,107 730,147" class="step" stroke-width="1.5"/>
 <text x="730" y="112" text-anchor="middle" class="t">status?</text>
 <path d="M730,67 L730,40 L560,40 L560,68" class="e" marker-end="url(#a)"/>
-<text x="645" y="32" text-anchor="middle" class="l">Revise: retry with a new executor</text>
+<text x="645" y="32" text-anchor="middle" class="l">Revise: retry</text>
 <path d="M790,107 L828,107" class="e" marker-end="url(#a)"/>
 <rect x="830" y="70" width="130" height="74" rx="8" class="stop" stroke-width="1.5"/>
 <text x="895.0" y="96.0" text-anchor="middle" class="t">Blocked: halt</text>
