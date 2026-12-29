@@ -1,7 +1,7 @@
 ---
 name: execute-tasks
-description: Run task files unattended, from a start file written by plan-tasks or as a contiguous range. Each task goes to a fresh subagent, and each completed task gets one commit titled after the task.
-argument-hint: "i=<start.md> | i=<first task.md> to=<last task number> [e=tdd] [r=yes] [v=yes] [c=<codebase>] [p=<commit prefix>]"
+description: Run task files unattended, from a start file or a single task file written by plan-tasks, or as a contiguous range. Each task goes to a fresh subagent, and each completed task gets one commit titled after the task.
+argument-hint: "i=<start.md> | i=<single task.md> | i=<first task.md> to=<last task number> [e=tdd] [r=yes] [v=yes] [c=<codebase>] [p=<commit prefix>]"
 disable-model-invocation: true
 ---
 
@@ -10,19 +10,20 @@ disable-model-invocation: true
 ## Purpose
 Drive a set of task files from `tasks/todo/` to `tasks/done/` with nobody watching. This skill writes no code and edits no task file: the executor (`task-execute`, or `tdd` with `e=tdd`) implements and owns every task state transition, and `task-review` / `task-verify` are optional gates. What this skill adds is the order, subagent isolation, its own validate step (a floor check of the diff, then each task's `Validate` and the project's Definition of Done commands), one commit per task, and stopping conditions.
 
-Two ways to say what to run:
+Three ways to say what to run:
 - **Start run**: `$i` is a start file written by `plan-tasks` (its name ends in `-start.md`). It lists the tasks and the repo of each.
+- **Single run**: `$i` is a task file with a `Repo:` header (written by `plan-tasks` with `one=yes`), and there is no `$to`.
 - **Range run**: `$i` is the first task and `$to` the last number, all in one repo.
 
-Everything below applies to both. What changes in a start run is in its own section, Start run.
+Everything below applies to all three. What changes in a start run or a single run is in its own section.
 
 ## Inputs
-- `$i` - the start file, or the first task file of the range, both in `tasks/todo/` (e.g. `features/auth/tasks/todo/auth-task-01.md`). The start number of a range comes from the `-task-NN` suffix.
-- `$to` - range run only, required there. **Inclusive** last task number (a number, not a count): `i=.../auth-task-01.md to=5` runs 01 to 05.
+- `$i` - the start file, the single task file, or the first task file of the range, all in `tasks/todo/` (e.g. `features/auth/tasks/todo/auth-task-01.md`). The start number of a range comes from the `-task-NN` suffix.
+- `$to` - range run only, required there: without it, a task file with no `Repo:` header is refused. **Inclusive** last task number (a number, not a count): `i=.../auth-task-01.md to=5` runs 01 to 05.
 - `$e` - `e=tdd` uses `tdd` as executor; default `task-execute`. Any other value refuses the run.
 - `$r` - `r=yes` runs `task-review` after each task (default no).
 - `$v` - `v=yes` runs `task-verify` after each task (default no).
-- `$c` - codebase root: the git repository where the code is written and where every commit of the run is made. Optional, defaults to the current working directory. Range run only: in a start run it comes from the start file. When supplied, forwarded as `c=` to the executor, `task-review` and `task-verify`.
+- `$c` - codebase root: the git repository where the code is written and where every commit of the run is made. Optional, defaults to the current working directory. Range run only: in a start run it comes from the start file, in a single run from the `Repo:` header. When supplied, forwarded as `c=` to the executor, `task-review` and `task-verify`.
 - `$p` - commit prefix, used verbatim plus one space (`p=[auth]` -> `[auth] Add token expiry check`). No separator of its own; no extra space if `$p` already ends with whitespace; empty or whitespace-only counts as not supplied. Applies to every commit of the run and to nothing else.
 
 ## Rules
@@ -113,6 +114,14 @@ The start file replaces `$to` and `$c`; refuse the run when either is given. Rea
 **Halt.** A new run of the same start file continues from the halted task, with no need to clean the tree. A task that is `Blocked` has used its attempts: the report says that the user has to fix the cause and set `Attempts: 0` and `Status: Approved` in its file first.
 
 **Report.** On top of Reporting: the branch and commits of each repo, that validation ran with the user's uncommitted changes in place (when the baseline has any), the result of `Final checks`, and the steps of `After the run`, in order, as written. On a halt, say whether the commits already made are safe to push without the tasks that are missing.
+
+## Single run
+The task file is its own start file: everything in Start run applies, with one row, this file and the repo in its `Repo:` header. What differs:
+- Only `$c` refuses the run, since `$to` would make it a range run.
+- Preflight steps 1 and 2 become: `$i` is in `tasks/todo/`, or a file of the same name is already in `tasks/done/`, and the repo exists. The filename needs no number.
+- `Decisions` and `Limits` come from the task file, and so does `After the run`.
+- The baseline is `tasks/feedback/<task file name without .md>-baseline.md`.
+- There are no `Final checks` and nothing to close: `Validate` is the last check, and the executor moves the task file to `tasks/done/`.
 
 ## Reporting
 Between tasks, one line each: `task-03 done, committed "[auth] Add token expiry check" (3 of 7)`.

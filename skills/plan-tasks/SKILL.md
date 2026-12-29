@@ -1,6 +1,6 @@
 ---
 name: plan-tasks
-description: "Turn agreed work into as few task files as it needs, each with Given/When/Then acceptance criteria. Takes the current conversation, a ready backlog item or an approved spec. From a conversation or an item it also writes the start file that /execute-tasks runs."
+description: "Turn agreed work into as few task files as it needs, each with Given/When/Then acceptance criteria. Takes the current conversation, a ready backlog item or an approved spec. From a conversation or an item it also writes the start file that /execute-tasks runs, or, with one=yes, a single task file that runs on its own."
 argument-hint: "[i=<path>] o=<path> p=<prefix> [c=<codebase>] [one=yes]"
 disable-model-invocation: true
 ---
@@ -12,6 +12,7 @@ Turn work that is already decided into task files, one per task. Each task file 
 
 ```
 conversation or 🟢 item  -> tasks/todo/*.md + <p>-start.md (+ <p>-contract.md)  -> /execute-tasks i=<p>-start.md
+the same, with one=yes   -> one file in tasks/todo/                              -> /execute-tasks i=<task file>
 approved spec            -> tasks/todo/*.md                                      -> /execute-tasks i=<first task> to=<last>
 ```
 
@@ -20,7 +21,7 @@ approved spec            -> tasks/todo/*.md                                     
 - `$o` - the feature folder (e.g. `features/user-auth/`); tasks go to its `tasks/todo/`. A path that already ends in `tasks/todo/` is that folder.
 - `$p` - prefix for file names and task IDs (e.g. `user-auth`)
 - `$c` - codebase root. Optional, defaults to the current working directory. The work may also touch other repos named in the source.
-- `$one` - `one=yes` writes a single task for all the work (see How many tasks). Omit it to let the skill decide.
+- `$one` - `one=yes` writes a single task for all the work, in a single file (see How many tasks and Single file). Omit it to let the skill decide.
 
 Ask for `$o` or `$p` when missing.
 
@@ -34,7 +35,7 @@ Ask for `$o` or `$p` when missing.
 - `Patterns to mirror` and `Validate` spare the executor a search: each task carries only the entries it touches. From a spec, copy them from its `Codebase Findings`; if the spec has none, omit both sections. From a conversation or an item, look them up in the repo of the task: the convention to follow, and the test, build and lint commands it documents. Never invent a pattern or a command. Reference code as `file#symbol`, never by line number: earlier tasks move lines.
 - `execute-tasks` runs each `Validate` command itself, from the root of the task's repo, and goes by the exit code alone. So each one must run from there, end by itself, and exit 0 only on success. Leave out a command that does not (a dev server, a watcher, one that needs a human).
 - No `TBD` in scope, criteria, or Done.
-- Paths to other spec files in headers (`Source:`, `Contract:`) are relative to the file's own folder (e.g. `../../auth-spec.md` from `tasks/todo/`), never absolute. Omit `Source:` when the source is the conversation. Repo paths in the start file are absolute.
+- Paths to other spec files in headers (`Source:`, `Contract:`) are relative to the file's own folder (e.g. `../../auth-spec.md` from `tasks/todo/`), never absolute. Omit `Source:` when the source is the conversation. Repo paths in the start file and in a `Repo:` header are absolute.
 - Language: write the prose in the language of the spec or item, or of the user's messages when the source is the conversation, unless the user explicitly asks for another. The H1 title is always in English, because it becomes the commit message. Section labels, field names, `Status:` values and the words `Given`, `When`, `Then` stay in English, exactly as in the templates: the executors read them.
 
 ## How many tasks
@@ -56,8 +57,16 @@ Never overwrite or renumber a task file that is already in `$o`: it may be mid-r
 - From a conversation or an item, when every existing `$p-task-*.md` is in `tasks/done/`: continue the numbering after the highest one.
 - In any other case, stop and ask whether to replace them, number the new tasks after the highest existing one, or write elsewhere.
 
+## Single file
+With `one=yes`, from a conversation or an item: the task file is the only file written, with no start file and no contract. It also holds what those would have held, in the parts of `template.md` marked single file:
+- the `Repo:` header: the absolute path of the repo, required, because `/execute-tasks` reads it from there;
+- `Decisions`, `Limits` and `After the run`, with the same content they have in a start file;
+- what a start file lists under `Final checks` goes in `Validate`, and the names and formats of a contract go in the scope.
+
+In every other case, leave those parts out of the task files.
+
 ## Start file and contract
-Only from a conversation or an item: a spec already holds this, and `orchestrate` drives its run.
+Only from a conversation or an item, and without `one=yes`: a spec already holds this, and `orchestrate` drives its run.
 
 **Start file**, `$p-start.md` next to the tasks, following `start-template.md`. It is the only file the user runs, in a new session that knows nothing of this one. It holds only what is specific to this feature: the order with the repo of each task, the decisions, the limits of the run, the final checks and the user's steps afterwards. How a run works (subagents, validation, retries, commits, resuming) is in `execute-tasks/SKILL.md`: never repeat it. If `$p-start.md` already exists, in `tasks/todo/` or `tasks/done/`, name it `$p-<slug>-start.md`.
 
@@ -65,7 +74,7 @@ Only from a conversation or an item: a spec already holds this, and `orchestrate
 
 ## Output
 - `tasks/todo/$p-task-<NN>.md`, one per task, `<NN>` zero-padded (01, 02, ...), following `template.md`
-- From a conversation or an item: the start file, and the contract when it applies. Create the sibling `tasks/done/` if missing.
+- From a conversation or an item: the start file, and the contract when it applies; with `one=yes`, neither. Create the sibling `tasks/done/` if missing.
 
 The H1 of a task is exactly `# [<p>-task-<NN>] <Title>`, brackets included: `execute-tasks` strips the bracketed ID and uses the title as the commit message. The title is an imperative phrase under 60 characters.
 
@@ -73,4 +82,4 @@ Report:
 - each task ID and title, with its repo when there is more than one;
 - from a conversation or an item, when there is more than one task: the reason for each split, one line each, so the user can ask to join them before the run;
 - the decisions you made that the source did not settle, one line each, so the user can correct them before the run;
-- with a start file, the command to run in a new session: `/execute-tasks i=<start file>`. When the files or repos are outside the folder that session opens in, list the folders it needs access to (`/add-dir <folder>` in Claude Code).
+- from a conversation or an item, the command to run in a new session: `/execute-tasks i=<start file>`, or `i=<task file>` with `one=yes`. When the files or repos are outside the folder that session opens in, list the folders it needs access to (`/add-dir <folder>` in Claude Code).

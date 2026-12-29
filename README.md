@@ -204,12 +204,14 @@ Discuss the idea, turn it into tasks in the same session, then run them in a new
 /execute-tasks i=MoDb/features/user-info/tasks/todo/user-info-start.md
 ```
 
-`/plan-tasks` reads the conversation itself, so there is nothing to save first. It also takes a 🟢 item (`i=`). It writes one task for the whole work by default, and splits only when a part should be released or reverted on its own, the work crosses two repos or a server and its client, or it is too big for one run (more than ~15 files or ~15 Given/When/Then). `one=yes` forces a single task. Besides the task files, it writes:
+`/plan-tasks` reads the conversation itself, so there is nothing to save first. It also takes a 🟢 item (`i=`). It writes one task for the whole work by default, and splits only when a part should be released or reverted on its own, the work crosses two repos or a server and its client, or it is too big for one run (more than ~15 files or ~15 Given/When/Then). Besides the task files, it writes:
 
 - **Start file** (`<p>-start.md`), the only one you run: the order with the repo of each task, the decisions already made, the limits of the run, the final checks, and your steps afterwards (e.g. what to push first).
 - **Contract** (`<p>-contract.md`), only when tasks share names or formats, such as an API between a server and an app.
 
 It ends by listing the decisions it made that you had not settled, so you can correct them before the run. Running it again for the same feature, once the earlier tasks are done, continues the numbering with a new start file.
+
+`one=yes` forces a single task in a single file, with no start file or contract: the task file also holds the repo, the decisions, the limits and your steps afterwards. Run it with `/execute-tasks i=<task file>`.
 
 ### With a spec: /orchestrate
 
@@ -236,28 +238,29 @@ It ends by listing the decisions it made that you had not settled, so you can co
 
 ### Execution: /execute-tasks
 
-Runs task files unattended, one after the other: from a start file, or as a range of numbers. Each task goes to a fresh executor subagent; the run then checks the result itself, so nothing is committed on the executor's word: a floor check of the diff (tests skipped, deleted or emptied, new suppression comments, stubs, loosened config fail the task), then the task's `Validate` and the DoD commands, judged by exit code. Optional review and verify run in a separate checker subagent. Each passing task gets one local commit.
+Runs task files unattended, one after the other: from a start file, a single task file written with `one=yes`, or as a range of numbers. Each task goes to a fresh executor subagent; the run then checks the result itself, so nothing is committed on the executor's word: a floor check of the diff (tests skipped, deleted or emptied, new suppression comments, stubs, loosened config fail the task), then the task's `Validate` and the DoD commands, judged by exit code. Optional review and verify run in a separate checker subagent. Each passing task gets one local commit.
 
 ![execute-tasks loop](docs/diagrams/execute-tasks.svg)
 
 ```
 /execute-tasks i=features/auth/tasks/todo/auth-start.md
+/execute-tasks i=features/auth/tasks/todo/auth-task-01.md                 # written with one=yes
 /execute-tasks i=features/auth/tasks/todo/auth-task-01.md to=5 p=[auth]
 /execute-tasks i=features/auth/tasks/todo/auth-task-01.md to=5 e=tdd r=yes v=yes c=/path/to/repo
 ```
 
 | Arg | Meaning |
 |-----|---------|
-| `i` | the start file, or the first task file of a range, in `tasks/todo/` |
+| `i` | the start file, a single task file written with `one=yes`, or the first task file of a range, in `tasks/todo/` |
 | `to` | range only: last task number, inclusive (a number, not a count) |
 | `e` | `e=tdd` uses `tdd` as executor (default `task-execute`) |
 | `r` / `v` | `yes` runs `task-review` / `task-verify` after each task (default off) |
-| `c` | range only: codebase root, where code is written, commands run and commits are made (default: current directory). A start file names the repo of each task |
+| `c` | range only: codebase root, where code is written, commands run and commits are made (default: current directory). A start file names the repo of each task, and a single task file its own |
 | `p` | commit prefix, prepended verbatim plus one space |
 
 - **Commits:** message is the task title (`# [auth-task-03] Add token expiry check` gives `[auth] Add token expiry check` with `p=[auth]`). No push, no branch, no PR.
 - **Preflight** of a range refuses a dirty tree (each commit runs `git add -A`), unset git identity, or an inverted range.
-- **Start file runs** can span several repos and accept your uncommitted changes: they are recorded at the start (`tasks/feedback/<start>-baseline.md`), never staged, and the run halts if a task touches one of those files. Each task's diff is also checked against its scope and the contract. At the end the start file moves to `tasks/done/` and the report gives your next steps.
+- **Start file runs** can span several repos and accept your uncommitted changes: they are recorded at the start (`tasks/feedback/<start>-baseline.md`), never staged, and the run halts if a task touches one of those files. Each task's diff is also checked against its scope and the contract. At the end the start file moves to `tasks/done/` and the report gives your next steps. A single task file runs by the same rules, in its one repo.
 - **Halt** on the first blocked task, leaving the working tree as is. Run the same command again to continue: done tasks are skipped. A range needs the tree cleaned first; a start file does not, but asks whose the new uncommitted changes are.
 
 **Task state lives in files.** Each task has `Status:` (`Draft | Approved | Revise | Done | Blocked`), `Attempts:` and `Max attempts:`; the folder (`todo/` or `done/`) also signals state. The executor, the `Validate` run, `task-review` and `task-verify` each write a report per attempt to `tasks/feedback/` (`<task-id>-attempt-NN.md`, `-validate-NN.md`, `-review-NN.md`, `-verify-NN.md`) with a `verdict` and `failed_checks`. A retry fixes only the `failed_checks` of the latest failing report.
@@ -294,8 +297,8 @@ Every stage of `/orchestrate` is its own skill:
 | `implement` | one 🟢 item file -> one commit, on the current branch, a new branch or a worktree |
 | `grilling` | idea, plan or decision -> confirmed understanding (file only with `o=`) |
 | `orchestrate` | idea, draft, item or summary -> spec, tasks, committed code |
-| `plan-tasks` | conversation or 🟢 item -> task files, start file, contract; approved spec -> task files |
-| `execute-tasks` | start file, or first task file + last task number -> one commit per task |
+| `plan-tasks` | conversation or 🟢 item -> task files, start file, contract (`one=yes`: one task file); approved spec -> task files |
+| `execute-tasks` | start file, single task file, or first task file + last task number -> one commit per task |
 | `task-execute` / `tdd` | one task file -> code (`tdd`: tests first), task moved to `tasks/done/` |
 | `task-review` / `task-verify` | one task file -> review / Given/When/Then pass-fail report (read-only) |
 | `pr` | branch commits (+ `tasks/feedback/`) -> PR body (model-invoked) |
@@ -319,7 +322,7 @@ Every stage of `/orchestrate` is its own skill:
 | `o` | output file or directory | all writing skills |
 | `c` | codebase root: the repo with the code (default: current directory); for incubate, the root of your repos (default `~/src/mine`) | incubate, refine, scout, implement, orchestrate, plan-tasks, execute-tasks, task-execute, tdd, task-review, task-verify |
 | `p` | prefix (filenames, task IDs) or commit prefix | orchestrate, plan-tasks, graduate, execute-tasks |
-| `one` | write a single task for all the work (`yes`) | plan-tasks |
+| `one` | write a single task for all the work, in a single file (`yes`) | plan-tasks |
 | `e` | executor (`e=tdd`) | execute-tasks |
 | `to` | last task number, inclusive | execute-tasks |
 | `r` / `v` | run task-review / task-verify (`yes`) | execute-tasks |

@@ -6,7 +6,7 @@ failed_checks:
   # One line per floor hit and per command that did not exit 0. Empty on PASS.
   # This list is the re-entry payload a later executor run fixes. Formats:
   # "floor: <move> at <file:line>"
-  # "scope: <what> at <file:line>" (start run only)
+  # "scope: <what> at <file:line>" (start run or single run only)
   # "<command>: exit <code>, <the line of its output that shows why>".
   - "floor: [move, e.g. test skipped] at [file:line]"
   - "[command]: exit [code], [short actionable description]"
@@ -26,7 +26,7 @@ Run from: [the codebase root the commands ran in]
 
 ## Scope
 
-- [start run only, omit in a range run: matches the task and the contract | <what is missing, extra or different> at <file:line>]
+- [start run or single run, omit in a range run: matches the task and the contract | <what is missing, extra or different> at <file:line>]
 
 ## Commands
 
